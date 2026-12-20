@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" role="img" aria-label="Compact hatchback illustration">
+  <defs>
+    <linearGradient id="ecoBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2d343d"/>
+      <stop offset="0.52" stop-color="#171c23"/>
+      <stop offset="1" stop-color="#0a0d11"/>
+    </linearGradient>
+    <linearGradient id="ecoGlass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c7ccd1"/>
+      <stop offset="1" stop-color="#e9e6de"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="438" cy="368" rx="304" ry="19" fill="#101319" opacity="0.12"/>
+  <path d="M58 302c0-18 12-32 34-38l72-12 44-56c20-20 46-28 78-30l170-2c34 2 60 16 76 44l34 58 182 8c38 2 60 20 60 42v9c0 8-6 13-14 13h-86a72 72 0 0 0-144 0H300a72 72 0 0 0-144 0H70c-8 0-12-6-12-14z" fill="url(#ecoBody)"/>
+  <path d="M182 238l42-52c15-18 34-25 60-27l72-1v80z" fill="url(#ecoGlass)"/>
+  <path d="M376 158l58-1c22 2 38 14 48 34l18 47H376z" fill="url(#ecoGlass)"/>
+  <path d="M168 240l44-54c16-20 38-28 66-30l160-2c32 2 56 15 72 42l32 50" fill="none" stroke="#848b95" stroke-width="2.5" opacity="0.65"/>
+  <path d="M368 158v80M300 250c-2 24-2 46 2 64M468 250c0 24 0 48 4 64" fill="none" stroke="#3c434d" stroke-width="3"/>
+  <rect x="322" y="256" width="30" height="7" rx="3.5" fill="#9aa1aa" opacity="0.82"/>
+  <path d="M512 214l15-6 6 12-15 6z" fill="#20252c"/>
+  <path d="M746 260c20 3 37 13 43 29l-40 2c-11-8-11-21-3-31z" fill="#ece7da"/>
+  <path d="M60 266l28-2 4 20-28 4z" fill="#b9412a"/>
+  <path d="M66 292h36M798 292h-36" stroke="#333a44" stroke-width="3"/>
+  <path d="M802 314c0 8-6 13-14 13h-86a72 72 0 0 0-144 0H300" fill="none" stroke="#3f4650" stroke-width="2.5"/>
+  <g>
+    <circle cx="228" cy="312" r="57" fill="#0e1116" stroke="#2e343d" stroke-width="3"/>
+    <circle cx="228" cy="312" r="31" fill="#171c22" stroke="#8d949d" stroke-width="3"/>
+    <circle cx="228" cy="312" r="8" fill="#cfc9bc"/>
+    <path d="M228 281v22M259 312h-22M228 343v-22M197 312h22M250 290l-15 15M250 334l-15-15M206 290l15 15M206 334l15-15" stroke="#aab0b8" stroke-width="4"/>
+    <circle cx="628" cy="312" r="57" fill="#0e1116" stroke="#2e343d" stroke-width="3"/>
+    <circle cx="628" cy="312" r="31" fill="#171c22" stroke="#8d949d" stroke-width="3"/>
+    <circle cx="628" cy="312" r="8" fill="#cfc9bc"/>
+    <path d="M628 281v22M659 312h-22M628 343v-22M597 312h22M650 290l-15 15M650 334l-15-15M606 290l15 15M606 334l15-15" stroke="#aab0b8" stroke-width="4"/>
+    <path d="M300 330a72 72 0 0 0 144 0M700 330a72 72 0 0 0-144 0" fill="none" stroke="#3b424c" stroke-width="4"/>
+  </g>
+  <path d="M108 338h32M694 338h46" stroke="#c9c3b6" stroke-width="3" stroke-linecap="round"/>
+  <rect x="396" y="286" width="58" height="17" rx="3" fill="#d8d2c5"/>
+  <text x="425" y="299" font-family="monospace" font-size="10" text-anchor="middle" fill="#1a1e24">DRV 24</text>
+</svg>

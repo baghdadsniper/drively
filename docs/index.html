@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drively — Car rental, from search to return</title>
+  <meta name="description" content="Drively is a PHP 8 and MySQL car rental application for four Egyptian offices: live availability, reservations with a 30% deposit, a transactional rental lifecycle and four SQL reports with CSV export.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314171c'/%3E%3Ctext x='32' y='45' font-family='Arial,sans-serif' font-size='38' font-weight='700' text-anchor='middle' fill='%23e4572e'%3ED%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="showcase.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-head">
+    <div class="wrap head-inner">
+      <a class="brand" href="#top" aria-label="Drively showcase, back to top">
+        <span class="mark" aria-hidden="true">D</span>
+        <span class="brand-text"><strong>drively</strong><small>Car rental</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Sections">
+        <a href="#features">Inside the app</a>
+        <a href="#screens">Screens</a>
+        <a href="#database">Database</a>
+        <a href="#run">Run locally</a>
+        <a href="#report">Report</a>
+      </nav>
+      <a class="head-src" href="https://github.com/baghdadsniper/drively">Source on GitHub</a>
+    </div>
+    <nav class="mobile-nav" aria-label="Sections on this page">
+      <a href="#features">Inside the app</a>
+      <a href="#screens">Screens</a>
+      <a href="#database">Database</a>
+      <a href="#run">Run locally</a>
+      <a href="#report">Report</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- ------------------------------------------------------------- hero -->
+    <section class="hero-band" id="overview" aria-labelledby="hero-title">
+      <div class="wrap hero-top" id="top">
+        <div class="hero-copy">
+          <p class="kicker">PHP 8 + MySQL car rental</p>
+          <h1 id="hero-title">Car rental, from <em>search to return.</em></h1>
+          <p class="hero-lede">Reservations, deposits, fleet status and reports in one PHP + MySQL application. Drively covers four Egyptian offices and the full rental cycle, from an availability check to the final payment row.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#report">Read the project report</a>
+            <a class="btn btn-outline-light" href="#run">Run it locally</a>
+          </div>
+        </div>
+
+        <aside class="hero-side" aria-label="At a glance">
+          <p class="side-label">At a glance</p>
+          <ol class="hero-facts">
+            <li>
+              <span class="fact-no">01</span>
+              <div><strong>Four Egyptian offices</strong><span>Alexandria Downtown, Cairo Nasr City, Giza Smart Village and New Cairo Branch.</span></div>
+            </li>
+            <li>
+              <span class="fact-no">02</span>
+              <div><strong>Customer and staff roles</strong><span>One sign-in for renters and the counter team, with staff roles recorded for accountability.</span></div>
+            </li>
+            <li>
+              <span class="fact-no">03</span>
+              <div><strong>Four SQL reports with CSV export</strong><span>Reservations in a period, car status on a day, a customer's reservations and daily payments.</span></div>
+            </li>
+          </ol>
+        </aside>
+      </div>
+
+      <div class="wrap hero-figure">
+        <figure class="hero-shot">
+          <div class="browser">
+            <div class="browser-bar"><span class="dot" aria-hidden="true"></span>localhost/drively</div>
+            <img src="assets/screens/01_home.png" width="1440" height="960" alt="Drively home page: the headline The road, ready when you are, a red Toyota Camry with a from EGP 1,200 per day tag, counters for 24 vehicles in fleet, 4 offices and 79 trips booked, and a booking bar set to Alexandria Downtown for 20 to 23 December 2026.">
+          </div>
+          <figcaption class="hero-caption">The public home page with live fleet counters and the booking search bar. Captured on the local XAMPP build, 20 December 2026.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------ route -->
+    <section class="route wrap" aria-labelledby="route-title">
+      <div class="route-head">
+        <h2 id="route-title" class="tiny-label">Four offices, one fleet</h2>
+        <span class="tiny-note">Demo data, offices 1 to 4</span>
+      </div>
+      <ol class="route-track">
+        <li><span class="route-dot" aria-hidden="true"></span><span class="route-no">01</span><strong>Alexandria Downtown</strong><span class="route-city">Alexandria</span></li>
+        <li><span class="route-dot" aria-hidden="true"></span><span class="route-no">02</span><strong>Cairo Nasr City</strong><span class="route-city">Cairo</span></li>
+        <li><span class="route-dot" aria-hidden="true"></span><span class="route-no">03</span><strong>Giza Smart Village</strong><span class="route-city">Giza</span></li>
+        <li><span class="route-dot" aria-hidden="true"></span><span class="route-no">04</span><strong>New Cairo Branch</strong><span class="route-city">New Cairo</span></li>
+      </ol>
+    </section>
+
+    <!-- --------------------------------------------------------- features -->
+    <section class="section wrap" id="features" aria-labelledby="features-title">
+      <header class="section-head">
+        <p class="section-kicker">Inside the app</p>
+        <h2 id="features-title">One booking, from search to keys</h2>
+        <p class="section-lede">Three parts of the app where the database design shows up in the interface.</p>
+      </header>
+
+      <div class="editorial">
+        <article class="feature">
+          <header class="feature-head">
+            <span class="feature-no" aria-hidden="true">01</span>
+            <div>
+              <h3>Find and reserve a car</h3>
+              <p class="feature-tag">Search, availability and deposit</p>
+            </div>
+          </header>
+          <p class="feature-body">Search the fleet by office and dates, compare daily rates, and reserve with a deposit. Customer accounts track every trip.</p>
+          <ul class="feature-list">
+            <li>Filter by pick-up office, dates, category, transmission, fuel, minimum seats and maximum daily rate.</li>
+            <li>The fleet page checks reservations and maintenance before showing a car as available.</li>
+            <li>A 30% deposit is recorded when the booking is made; the rest is settled later.</li>
+          </ul>
+          <figure class="shot">
+            <div class="browser">
+              <div class="browser-bar"><span class="dot" aria-hidden="true"></span>localhost/drively/cars/19</div>
+              <img src="assets/screens/03_car_detail.png" width="1440" height="960" loading="lazy" alt="Drively car detail page for a grey Fiat Tipo: EGP 1,200 per day, pick-up 20 December 2026 at 19:00 and return 23 December, New Cairo office at both ends, a 30% deposit of EGP 1,080, estimated total EGP 3,600 and a Sign in to reserve button.">
+            </div>
+            <figcaption>The Fiat Tipo detail page: live availability, the three-day estimate and the 30% deposit before sign-in.</figcaption>
+          </figure>
+        </article>
+
+        <article class="feature">
+          <header class="feature-head">
+            <span class="feature-no" aria-hidden="true">02</span>
+            <div>
+              <h3>Run the whole rental lifecycle</h3>
+              <p class="feature-tag">Counter actions and payments</p>
+            </div>
+          </header>
+          <p class="feature-body">Staff handle pickup, return, late fees, cancellations and payments, each as a database transaction with live availability.</p>
+          <ul class="feature-list">
+            <li>Pickup moves a car to Rented; return restores Active and records any late fee.</li>
+            <li>A new reservation locks the car row with SELECT … FOR UPDATE before re-checking availability.</li>
+            <li>Payments are rows in an append-only ledger; the balance is the total minus what has been paid.</li>
+          </ul>
+          <figure class="shot">
+            <div class="browser">
+              <div class="browser-bar"><span class="dot" aria-hidden="true"></span>localhost/drively/staff/reservations/1</div>
+              <img src="assets/screens/10_staff_reservation.png" width="1440" height="960" loading="lazy" alt="Drively staff reservation page for reservation 00001: a Toyota Camry marked Returned, the status trail Reserved, Picked up, Returned, a daily rate of EGP 2,800, customer Sara Ibrahim, two recorded payments of EGP 5,880 and EGP 13,720, and a zero balance on an EGP 19,600 total.">
+            </div>
+            <figcaption>Reservation #00001: a completed trip whose deposit and final payment are two ledger rows, leaving a zero balance.</figcaption>
+          </figure>
+        </article>
+
+        <article class="feature">
+          <header class="feature-head">
+            <span class="feature-no" aria-hidden="true">03</span>
+            <div>
+              <h3>Reports for the business</h3>
+              <p class="feature-tag">Four SQL reports</p>
+            </div>
+          </header>
+          <p class="feature-body">Four SQL reports cover reservations in a period, car status on a day, a customer's reservations and daily payments, each exportable to CSV.</p>
+          <ul class="feature-list">
+            <li>R1 Reservations in a period and R4 Daily payments take a start and end date.</li>
+            <li>R2 Car status on a day and R3 Customer reservations take a day or a customer.</li>
+            <li>Every report runs against the live database and offers Print and Export CSV.</li>
+          </ul>
+          <figure class="shot">
+            <div class="browser">
+              <div class="browser-bar"><span class="dot" aria-hidden="true"></span>localhost/drively/staff/reports</div>
+              <img src="assets/screens/09_staff_reports.png" width="1440" height="960" loading="lazy" alt="Drively staff Reports page headed The numbers, on demand: tabs for R1 Reservations in period, R2 Car status on a day, R3 Customer reservations and R4 Daily payments, with R1 shown for 1 to 20 December 2026 giving 8 reservations and EGP 109,200 above a table of reservations and Export CSV buttons.">
+            </div>
+            <figcaption>Report R1 for 1 to 20 December 2026: 8 reservations worth EGP 109,200, with Print and Export CSV actions.</figcaption>
+          </figure>
+        </article>
+      </div>
+    </section>
+
+    <!-- ---------------------------------------------------------- screens -->
+    <section class="strip-section" id="screens" aria-labelledby="screens-title">
+      <div class="wrap">
+        <header class="section-head strip-head">
+          <p class="section-kicker">The screens</p>
+          <h2 id="screens-title">The rest of the journey</h2>
+          <p class="section-lede">Six more views from the same seeded database. Scroll the strip sideways.</p>
+        </header>
+
+        <div class="strip" role="region" aria-label="Drively screenshots" tabindex="0">
+          <figure class="strip-card">
+            <div class="browser">
+              <div class="browser-bar"><span class="dot" aria-hidden="true"></span>localhost/drively/fleet?office_id=all</div>
+              <img src="assets/screens/02_fleet.png" width="1440" height="960" loading="lazy" alt="Drively fleet page headed Find your drive: 13 cars available for 20 to 23 December 2026 with filters for office, category, transmission, fuel, seats and daily rate; the first two cards are a Fiat Tipo at EGP 3,600 for 3 days and a Nissan Pulsar at EGP 4,200.">
+            </div>
+            <figcaption><strong>The fleet</strong><span>13 available cars across all offices for a three-day rental, sorted by daily rate.</span></figcaption>
+          </figure>
+
+          <figure class="strip-card">
+            <div class="browser">
+              <div class="browser-bar"><span class="dot" aria-hidden="true"></span>localhost/drively/login</div>
+              <img src="assets/screens/04_login.png" width="1440" height="960" loading="lazy" alt="Drively sign-in page headed Welcome back with email and password fields, a demo accounts panel listing customer, admin and agent access, and a dark panel reading The best journeys start with the keys in your hand above a silver Mercedes B-Class.">
+            </div>
+            <figcaption><strong>Sign in</strong><span>One form for customers and staff, with demo accounts listed for local use.</span></figcaption>
+          </figure>
+
+          <figure class="strip-card">
+            <div class="browser">
+              <div class="browser-bar"><span class="dot" aria-hidden="true"></span>localhost/drively/register</div>
+              <img src="assets/screens/05_register.png" width="1440" height="960" loading="lazy" alt="Drively registration page headed Create your account with fields for first and last name, email, phone, address, city, country, driving licence number, licence expiry, password and confirm password, beside a dark panel reading One account. Every road.">
+            </div>
+            <figcaption><strong>Create an account</strong><span>Contact, address and licence details in one form.</span></figcaption>
+          </figure>
+
+          <figure class="strip-card">
+            <div class="browser">
+              <div class="browser-bar"><span class="dot" aria-hidden="true"></span>localhost/drively/account/reservations</div>
+              <img src="assets/screens/06_customer_reservations.png" width="1440" height="960" loading="lazy" alt="Drively My trips page for customer Ahmed: summary chips showing 3 total bookings, 1 reserved, 0 on the road and 1 completed, and three booking cards: a reserved Kia Sportage at EGP 16,800 with an EGP 11,760 balance, a returned Hyundai Verna paid in full at EGP 6,400, and a no-show Kia Sportage at EGP 19,600.">
+            </div>
+            <figcaption><strong>My trips</strong><span>A reserved Kia Sportage with its deposit and balance, plus earlier trips.</span></figcaption>
+          </figure>
+
+          <figure class="strip-card">
+            <div class="browser">
+              <div class="browser-bar"><span class="dot" aria-hidden="true"></span>localhost/drively/staff</div>
+              <img src="assets/screens/07_staff_dashboard.png" width="1440" height="960" loading="lazy" alt="Drively staff console overview headed Fleet at a glance for Nadia Fahmy: 6 cars on rent, 16 available now, EGP 79,696 revenue this month and 36 open reservations, with an out-of-service panel listing two cars, quick actions for pickup, return, payment and registering a car, and the start of the latest reservations table.">
+            </div>
+            <figcaption><strong>Staff overview</strong><span>Live fleet numbers, out-of-service cars and counter shortcuts.</span></figcaption>
+          </figure>
+
+          <figure class="strip-card">
+            <div class="browser">
+              <div class="browser-bar"><span class="dot" aria-hidden="true"></span>localhost/drively/staff/cars</div>
+              <img src="assets/screens/08_staff_fleet.png" width="1440" height="960" loading="lazy" alt="Drively staff Fleet page headed 24 cars in view: a table with columns car, plate, office, status, odometer and daily rate, showing a rented Toyota Camry ALX-101 and an out-of-service Mercedes V-Class among the rows.">
+            </div>
+            <figcaption><strong>The fleet register</strong><span>Twenty-four cars with status, office, odometer and daily rate.</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- --------------------------------------------------------- database -->
+    <section class="db-band" id="database" aria-labelledby="db-title">
+      <div class="wrap db-grid">
+        <div class="db-copy">
+          <p class="section-kicker">The database</p>
+          <h2 id="db-title">Built for interval checks and money as rows</h2>
+          <p>Eleven tables, two helper views and lookup tables in place of ENUM columns. The schema is in third normal form and multi-table writes run inside transactions.</p>
+          <ul class="db-points">
+            <li><strong>Availability is an interval check.</strong> <code>existing_start &lt; requested_end AND existing_end &gt; requested_start</code>, with half-open intervals for same-day handovers.</li>
+            <li><strong>Prices are frozen on the reservation.</strong> <code>DailyRateCharged</code> and <code>TotalAmount</code> are snapshots, so later price edits never rewrite history.</li>
+            <li><strong>Status lives in two places on purpose.</strong> <code>Car.StatusCode</code> is the fast current value; <code>CarStatusLog</code> is the audit trail, written in the same transaction.</li>
+            <li><strong>Payments are never a boolean.</strong> Each payment is a row in an append-only ledger; the balance is <code>max(0, total − sum(payments))</code>.</li>
+          </ul>
+        </div>
+
+        <div class="db-card" role="group" aria-label="Seeded row counts in the car_rental database">
+          <div class="db-card-head"><span>car_rental</span><span>demo rows</span></div>
+          <ul class="db-rows">
+            <li><code>Office</code><span>4</span></li>
+            <li><code>Staff</code><span>3</span></li>
+            <li><code>CarModel</code><span>16</span></li>
+            <li><code>Car</code><span>24</span></li>
+            <li><code>Customer</code><span>12</span></li>
+            <li><code>Reservation</code><span>79</span></li>
+            <li><code>Payment</code><span>108</span></li>
+            <li><code>Maintenance</code><span>3</span></li>
+            <li><code>CarStatusLog</code><span>106</span></li>
+          </ul>
+          <p class="db-card-note">Nine of eleven tables shown, plus the two lookup tables. Views: <code>vw_ActiveCar</code>, <code>vw_CurrentCarStatus</code>. Counts after importing <code>sample_data.sql</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------------- run -->
+    <section class="section wrap" id="run" aria-labelledby="run-title">
+      <header class="section-head">
+        <p class="section-kicker">Run locally</p>
+        <h2 id="run-title">From download to dashboard in four steps</h2>
+        <p class="section-lede">GitHub Pages hosts this static showcase. The PHP application itself runs on XAMPP with Apache, PHP 8 and MySQL.</p>
+      </header>
+
+      <ol class="steps">
+        <li>
+          <h3>Start XAMPP</h3>
+          <p>Start Apache and MySQL from the XAMPP control panel. On Linux the command is <code>/opt/lampp/lampp start</code>.</p>
+        </li>
+        <li>
+          <h3>Copy the app into htdocs</h3>
+          <p>Copy the <code>drively/</code> folder from this repository into <code>htdocs/drively</code>. Keep the folder name so the clean-URL rewrite in <code>.htaccess</code> keeps working, and make <code>assets/img/cars/uploads/</code> writable for car photos.</p>
+        </li>
+        <li>
+          <h3>Create and fill the database</h3>
+          <p>Import <code>schema.sql</code>, then <code>sample_data.sql</code>, in phpMyAdmin or with the MySQL client. <code>reports.sql</code> and <code>app_queries.sql</code> are included for checking the four reports and the query catalogue.</p>
+        </li>
+        <li>
+          <h3>Open the app and sign in</h3>
+          <p>Visit <code>http://localhost/drively/</code>. Customer demo: <code>ahmed.ali@example.com</code> with <code>Customer@123</code>. Staff demo: <code>admin@drively.com</code> with <code>Admin@123</code>, or <code>agent@drively.com</code> with <code>Agent@123</code>.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ----------------------------------------------------------- report -->
+    <section class="section report wrap" id="report" aria-labelledby="report-title">
+      <div class="handoff">
+        <div class="handoff-copy">
+          <p class="section-kicker">Report and source</p>
+          <h2 id="report-title">The full project report, 47 pages</h2>
+          <p>Business rules, the Chen ERD, the relational schema, normalisation notes, interface screenshots and test evidence live in the PDF. The repository carries the PHP application, SQL scripts, sample data and the report.</p>
+          <div class="handoff-actions">
+            <a class="btn btn-primary" href="Drively_Report.pdf">Open Drively_Report.pdf</a>
+            <a class="btn btn-outline" href="https://github.com/baghdadsniper/drively">Browse the source</a>
+          </div>
+          <p class="repo-line"><span>Shown on GitHub Pages at</span> <code>baghdadsniper.github.io/drively</code></p>
+        </div>
+
+        <figure class="share-card">
+          <a href="assets/social/linkedin-1200x627.png">
+            <img src="assets/social/linkedin-1200x627.png" width="1200" height="627" loading="lazy" alt="Drively LinkedIn card: the headline Car rental, from search to return above three facts and a screenshot of the fleet page, credited to Anas Ahmed Hassan, Alexandria National University.">
+          </a>
+          <figcaption>LinkedIn card from the social kit (1200 × 627). The Facebook card and five carousel slides sit beside it in <code>assets/social/</code>.</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <span class="mark" aria-hidden="true">D</span>
+        <span>drively</span>
+      </div>
+      <div class="footer-credit">
+        <strong>Anas Ahmed Hassan</strong>
+        <span>Alexandria National University</span>
+      </div>
+      <p class="footer-course">00200N · Introduction to Database Systems · Fall 2026</p>
+      <p class="footer-fine">
+        <a href="https://github.com/baghdadsniper/drively">github.com/baghdadsniper/drively</a>
+        <a href="Drively_Report.pdf">Project report</a>
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,393 @@
+@font-face { font-family: "Source Serif 4"; src: url("assets/fonts/source-serif-4-400.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Source Serif 4"; src: url("assets/fonts/source-serif-4-400i.ttf"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "Source Serif 4"; src: url("assets/fonts/source-serif-4-600.ttf"); font-weight: 600; font-style: normal; }
+@font-face { font-family: "Sora"; src: url("assets/fonts/sora-400.ttf"); font-weight: 400; }
+@font-face { font-family: "Sora"; src: url("assets/fonts/sora-500.ttf"); font-weight: 500; }
+@font-face { font-family: "Sora"; src: url("assets/fonts/sora-600.ttf"); font-weight: 600; }
+@font-face { font-family: "Sora"; src: url("assets/fonts/sora-700.ttf"); font-weight: 700; }
+@font-face { font-family: "DM Mono"; src: url("assets/fonts/dm-mono-400.ttf"); font-weight: 400; }
+@font-face { font-family: "DM Mono"; src: url("assets/fonts/dm-mono-500.ttf"); font-weight: 500; }
+
+@page {
+  size: A4;
+  margin: 21mm 18mm 19mm;
+  @top-left {
+    content: "Drively — Car Rental System";
+    font-family: "DM Mono", monospace;
+    font-size: 7.5pt;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #555;
+    vertical-align: bottom;
+    padding-bottom: 4mm;
+  }
+  @top-right {
+    content: "ANU · Introduction to Database Systems";
+    font-family: "DM Mono", monospace;
+    font-size: 7.5pt;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #555;
+    vertical-align: bottom;
+    padding-bottom: 4mm;
+  }
+  @bottom-center {
+    content: counter(page);
+    font-family: "Sora", sans-serif;
+    font-size: 8.5pt;
+    color: #333;
+    vertical-align: top;
+    padding-top: 4mm;
+  }
+}
+
+@page cover {
+  margin: 0;
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-center { content: none; }
+}
+
+@page erd {
+  size: A4 landscape;
+  margin: 15mm 16mm 14mm;
+}
+
+.erd-page {
+  page: erd;
+  page-break-before: always;
+}
+.erd-page-last { page-break-after: always; }
+.erd-page .kicker { margin-bottom: 2mm; }
+.erd-page figure { margin: 0; }
+.erd-page figure img {
+  width: auto;
+  height: 156mm;
+  max-width: 100%;
+  margin: 0 auto;
+  border: none;
+}
+
+html { font-size: 10.4pt; }
+body {
+  margin: 0;
+  background: #fff;
+  color: #111;
+  font-family: "Source Serif 4", Georgia, serif;
+  line-height: 1.56;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, .display, .kicker, .label {
+  font-family: "Sora", Arial, sans-serif;
+  color: #111;
+}
+h1 {
+  font-size: 26pt;
+  line-height: 1.02;
+  letter-spacing: -.035em;
+  font-weight: 600;
+  margin: 0 0 6mm;
+  string-set: chapter content();
+}
+h1 .num {
+  display: block;
+  font-family: "DM Mono", monospace;
+  font-size: 8pt;
+  font-weight: 400;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: #666;
+  margin-bottom: 3.5mm;
+}
+h2 {
+  font-size: 13.5pt;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+  font-weight: 600;
+  margin: 9mm 0 2.5mm;
+  page-break-after: avoid;
+}
+h3 {
+  font-size: 10.8pt;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  margin: 6mm 0 1.5mm;
+  page-break-after: avoid;
+}
+p { margin: 0 0 3.2mm; }
+p.lead {
+  font-size: 12.4pt;
+  line-height: 1.48;
+  color: #222;
+  margin-bottom: 6mm;
+}
+ul, ol { margin: 0 0 4mm 5mm; padding: 0; }
+li { margin-bottom: 1.2mm; }
+strong { font-weight: 600; }
+em { font-style: italic; }
+a { color: #111; text-decoration: none; }
+
+.chapter { page-break-before: always; }
+.chapter:first-of-type { page-break-before: auto; }
+
+/* Cover ------------------------------------------------------------------ */
+.cover {
+  page: cover;
+  width: 210mm;
+  height: 297mm;
+  padding: 24mm 22mm 20mm;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #fff;
+}
+.cover-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 20mm; }
+.cover-logo { width: 31mm; height: 31mm; object-fit: contain; }
+.cover-university {
+  font-family: "Sora", sans-serif;
+  font-size: 8pt;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  text-align: right;
+  line-height: 1.7;
+  color: #333;
+}
+.cover-rule { border: 0; border-top: 1.5pt solid #111; margin: 12mm 0 0; }
+.cover-main { margin-top: 20mm; }
+.cover-kicker {
+  font-family: "DM Mono", monospace;
+  font-size: 8pt;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: #555;
+  margin-bottom: 5mm;
+}
+.cover-title {
+  font-family: "Sora", sans-serif;
+  font-size: 46pt;
+  line-height: .96;
+  letter-spacing: -.055em;
+  font-weight: 600;
+  margin: 0;
+}
+.cover-title span { display: block; font-family: "Source Serif 4", serif; font-size: 35pt; font-weight: 400; font-style: italic; letter-spacing: -.03em; margin-top: 2mm; }
+.cover-sub {
+  font-size: 13.5pt;
+  line-height: 1.45;
+  color: #333;
+  max-width: 132mm;
+  margin-top: 10mm;
+}
+.cover-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7mm 14mm;
+  border-top: 1pt solid #111;
+  padding-top: 6mm;
+  margin-top: 14mm;
+  font-size: 9.5pt;
+}
+.cover-meta dt {
+  font-family: "DM Mono", monospace;
+  font-size: 7pt;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #666;
+  margin-bottom: 1mm;
+}
+.cover-meta dd { margin: 0; font-family: "Sora", sans-serif; font-size: 10pt; font-weight: 500; }
+.cover-team { width: 100%; border-collapse: collapse; margin-top: 8mm; font-size: 9.2pt; }
+.cover-team th {
+  text-align: left;
+  font-family: "DM Mono", monospace;
+  font-size: 7pt;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #666;
+  border-bottom: .75pt solid #111;
+  padding: 0 0 2mm;
+}
+.cover-team td { padding: 2.4mm 0; border-bottom: .5pt solid #ccc; vertical-align: top; }
+.cover-team td.id { font-family: "DM Mono", monospace; font-size: 8.4pt; white-space: nowrap; }
+.cover-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  border-top: 1pt solid #111;
+  padding-top: 4mm;
+  font-family: "DM Mono", monospace;
+  font-size: 7.4pt;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #555;
+}
+
+/* Contents --------------------------------------------------------------- */
+.toc { list-style: none; margin: 8mm 0 0; padding: 0; }
+.toc li { margin: 0; padding: 2.2mm 0; border-bottom: .5pt solid #ddd; font-family: "Sora", sans-serif; font-size: 10pt; }
+.toc li a::after {
+  content: leader('.') target-counter(attr(href), page);
+  font-family: "DM Mono", monospace;
+  font-size: 8pt;
+  color: #333;
+}
+.toc .sub { padding-left: 7mm; font-size: 9pt; color: #333; }
+
+/* Generic layout --------------------------------------------------------- */
+.kicker {
+  font-family: "DM Mono", monospace;
+  font-size: 7.4pt;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: #666;
+  margin-bottom: 2.2mm;
+}
+.lead-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 9mm; }
+.note {
+  font-size: 9pt;
+  color: #444;
+  border-left: 2pt solid #111;
+  padding: 2mm 0 2mm 4mm;
+  margin: 4mm 0;
+}
+.note p:last-child { margin-bottom: 0; }
+.small { font-size: 8.6pt; color: #444; }
+.center { text-align: center; }
+.page-break { page-break-before: always; }
+.keep { page-break-inside: avoid; }
+.keep-together { page-break-inside: avoid; break-inside: avoid; }
+
+.demo-route { margin: 3mm 0 0; padding-left: 6mm; }
+.demo-route li { margin: 0 0 2.1mm; font-size: 9.2pt; line-height: 1.45; }
+
+/* Tables ----------------------------------------------------------------- */
+table.grid { width: 100%; border-collapse: collapse; margin: 3mm 0 5mm; font-size: 8.4pt; line-height: 1.4; }
+table.grid th {
+  background: #eee;
+  border: .6pt solid #888;
+  padding: 1.8mm 2mm;
+  text-align: left;
+  font-family: "Sora", sans-serif;
+  font-size: 7.4pt;
+  font-weight: 600;
+  letter-spacing: .02em;
+  vertical-align: bottom;
+}
+table.grid td { border: .6pt solid #aaa; padding: 1.8mm 2mm; vertical-align: top; }
+table.grid tr { page-break-inside: avoid; break-inside: avoid; }
+table.grid tr:nth-child(even) td { background: #f7f7f7; }
+table.grid td.mono, table.grid th.mono { font-family: "DM Mono", monospace; font-size: 7.6pt; }
+table.grid td.num { text-align: right; font-family: "DM Mono", monospace; font-size: 7.8pt; }
+table.grid caption {
+  caption-side: bottom;
+  text-align: left;
+  font-family: "DM Mono", monospace;
+  font-size: 7.2pt;
+  color: #555;
+  padding-top: 2mm;
+}
+table.compact td, table.compact th { padding: 1.3mm 1.8mm; }
+
+/* Feature lists ---------------------------------------------------------- */
+.feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 6mm; margin: 3mm 0 4mm; }
+.feature {
+  border: .6pt solid #bbb;
+  border-top: 2pt solid #111;
+  padding: 3.2mm 3.6mm;
+  page-break-inside: avoid;
+}
+.feature h4 { font-size: 9.6pt; margin: 0 0 1.2mm; }
+.feature p { font-size: 8.8pt; margin: 0; color: #333; }
+.feature .tag { font-family: "DM Mono", monospace; font-size: 6.8pt; letter-spacing: .1em; text-transform: uppercase; color: #666; display: block; margin-bottom: 1.8mm; }
+
+/* Code ------------------------------------------------------------------- */
+pre {
+  font-family: "DM Mono", monospace;
+  font-size: 7.4pt;
+  line-height: 1.55;
+  background: #f5f5f5;
+  border: .6pt solid #ccc;
+  border-left: 2.2pt solid #111;
+  padding: 3mm 3.5mm;
+  margin: 3mm 0 4mm;
+  white-space: pre-wrap;
+  page-break-inside: avoid;
+}
+
+pre.arch-flow {
+  font-size: 6.9pt;
+  line-height: 1.42;
+  padding: 2.6mm 3mm;
+  margin: 2.5mm 0 3.5mm;
+}
+code { font-family: "DM Mono", monospace; font-size: .92em; }
+p code, li code, td code { background: #f2f2f2; padding: 0 .5mm; }
+
+/* Figures ---------------------------------------------------------------- */
+figure {
+  margin: 4mm 0 5mm;
+  page-break-inside: avoid;
+}
+figure img {
+  display: block;
+  width: 100%;
+  border: .6pt solid #999;
+  box-sizing: border-box;
+}
+figure.small img { width: 82%; margin: 0 auto; }
+figure.mid img { width: 92%; margin: 0 auto; }
+figcaption {
+  font-family: "DM Mono", monospace;
+  font-size: 7.2pt;
+  line-height: 1.5;
+  letter-spacing: .02em;
+  color: #555;
+  margin-top: 2mm;
+}
+figcaption b { color: #111; font-weight: 500; }
+.figure-pair { display: flex; gap: 4mm; align-items: flex-start; }
+.figure-pair figure { flex: 1; }
+.figure-pair figure img { width: 100%; }
+
+/* Screen logic blocks ---------------------------------------------------- */
+.screen {
+  border-top: 1pt solid #111;
+  padding-top: 3mm;
+  margin: 6mm 0 5mm;
+  page-break-inside: avoid;
+}
+.screen h3 { margin-top: 0; }
+.screen .route {
+  font-family: "DM Mono", monospace;
+  font-size: 7.2pt;
+  color: #555;
+  letter-spacing: .02em;
+  margin-bottom: 2mm;
+}
+.screen dl { display: grid; grid-template-columns: 25mm 1fr; gap: 1.2mm 3mm; margin: 2.5mm 0 0; font-size: 8.8pt; }
+.screen dt { font-family: "Sora", sans-serif; font-size: 7pt; letter-spacing: .08em; text-transform: uppercase; color: #666; padding-top: .5mm; }
+.screen dd { margin: 0; }
+.screen .shot { margin-top: 3mm; }
+.screen .shot img { width: 76%; margin: 0 auto; display: block; border: .6pt solid #999; }
+
+/* Team ------------------------------------------------------------------- */
+.team-table { width: 100%; border-collapse: collapse; font-size: 9pt; margin-top: 3mm; }
+.team-table th { font-family: "DM Mono", monospace; font-size: 7pt; letter-spacing: .12em; text-transform: uppercase; color: #666; text-align: left; border-bottom: .8pt solid #111; padding: 0 0 2mm; }
+.team-table td { border-bottom: .5pt solid #ddd; padding: 2.6mm 0; vertical-align: top; }
+.team-table td.id { font-family: "DM Mono", monospace; font-size: 8pt; white-space: nowrap; }
+.team-table th + th, .team-table td + td { padding-left: 5mm; }
+
+/* Appendix --------------------------------------------------------------- */
+.two-col { columns: 2; column-gap: 8mm; }
+.two-col p, .two-col li { break-inside: avoid; }
+
+.group-label {
+  margin: 5mm 0 2.4mm;
+  font-family: "Sora", sans-serif;
+  font-size: 7.6pt;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: #555;
+}

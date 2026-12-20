@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" role="img" aria-label="Sedan car illustration">
+  <defs>
+    <linearGradient id="sedanBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b313a"/>
+      <stop offset="0.55" stop-color="#171b22"/>
+      <stop offset="1" stop-color="#0b0e12"/>
+    </linearGradient>
+    <linearGradient id="sedanGlass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9cdd1"/>
+      <stop offset="1" stop-color="#e9e6de"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="452" cy="367" rx="332" ry="20" fill="#101319" opacity="0.12"/>
+  <path d="M54 300c0-18 10-32 32-38l84-16c20-40 66-64 128-70l126-7c88-1 142 21 188 67l180 23c34 5 54 23 54 44v9c0 8-6 14-15 14h-98a78 78 0 0 0-156 0H318a78 78 0 0 0-156 0H72c-12 0-18-10-18-26z" fill="url(#sedanBody)"/>
+  <path d="M273 232c22-36 62-55 118-59l92-4c62 1 101 19 131 55" fill="none" stroke="#4b525c" stroke-width="3" opacity="0.55"/>
+  <path d="M312 231l40-34c8-7 18-10 30-11l56-2v47z" fill="url(#sedanGlass)"/>
+  <path d="M458 184l62 2c18 2 32 10 45 24l25 21H458z" fill="url(#sedanGlass)"/>
+  <path d="M300 235l50-40c10-9 22-13 36-14l134-1c20 2 36 11 50 26l28 28" fill="none" stroke="#7d858f" stroke-width="2" opacity="0.7"/>
+  <path d="M445 230c0 26 1 51 5 72M302 242c-2 20-2 43 2 62" fill="none" stroke="#3c434d" stroke-width="2.5"/>
+  <rect x="352" y="254" width="32" height="7" rx="3.5" fill="#9aa1aa" opacity="0.8"/>
+  <rect x="505" y="252" width="32" height="7" rx="3.5" fill="#9aa1aa" opacity="0.8"/>
+  <path d="M584 222l16-6 6 12-16 6z" fill="#20252c"/>
+  <path d="M793 262c20 2 37 12 43 27l-38 3c-12-6-12-20-5-30z" fill="#ece7da"/>
+  <path d="M56 268l28-2 4 20-28 4z" fill="#b9412a"/>
+  <path d="M64 292h36M838 292h-34" stroke="#333a44" stroke-width="3"/>
+  <path d="M846 306c0 8-6 14-15 14h-98a78 78 0 0 0-156 0H318" fill="none" stroke="#3f4650" stroke-width="2.5"/>
+  <g>
+    <circle cx="240" cy="310" r="62" fill="#0e1116" stroke="#2e343d" stroke-width="3"/>
+    <circle cx="240" cy="310" r="34" fill="#171c22" stroke="#8d949d" stroke-width="3"/>
+    <circle cx="240" cy="310" r="9" fill="#cfc9bc"/>
+    <path d="M240 276v24M274 310h-24M240 344v-24M206 310h24M264 286l-17 17M264 334l-17-17M216 286l17 17M216 334l17-17" stroke="#aab0b8" stroke-width="4"/>
+    <circle cx="655" cy="310" r="62" fill="#0e1116" stroke="#2e343d" stroke-width="3"/>
+    <circle cx="655" cy="310" r="34" fill="#171c22" stroke="#8d949d" stroke-width="3"/>
+    <circle cx="655" cy="310" r="9" fill="#cfc9bc"/>
+    <path d="M655 276v24M689 310h-24M655 344v-24M621 310h24M679 286l-17 17M679 334l-17-17M631 286l17 17M631 334l17-17" stroke="#aab0b8" stroke-width="4"/>
+    <path d="M302 328a78 78 0 0 0 156 0M717 328a78 78 0 0 0-156 0" fill="none" stroke="#3b424c" stroke-width="4"/>
+  </g>
+  <path d="M120 336h34M720 336h48" stroke="#c9c3b6" stroke-width="3" stroke-linecap="round"/>
+  <rect x="404" y="286" width="58" height="17" rx="3" fill="#d8d2c5"/>
+  <text x="433" y="299" font-family="monospace" font-size="10" text-anchor="middle" fill="#1a1e24">DRV 24</text>
+</svg>

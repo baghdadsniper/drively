@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Drively — Car Rental System · Project Report</title>
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+
+<!-- ===================================================================== -->
+<!-- Cover                                                                 -->
+<!-- ===================================================================== -->
+<div class="cover">
+  <div>
+    <div class="cover-top">
+      <img class="cover-logo" src="assets/anu_logo.png" alt="Alexandria National University">
+      <div class="cover-university">
+        Alexandria National University<br>
+        Faculty of Computer and Data Sciences<br>
+        00200N · Introduction to Database Systems
+      </div>
+    </div>
+    <hr class="cover-rule">
+  </div>
+
+  <div class="cover-main">
+    <div class="cover-kicker">Final project · Database design &amp; implementation</div>
+    <h1 class="cover-title">Drively.<span>Car Rental System</span></h1>
+    <p class="cover-sub">A working rental platform for four Egyptian offices, built on a normalized relational design with transaction-safe booking, a complete payment ledger and four operational reports.</p>
+    <div class="cover-meta">
+      <div><dt>Course</dt><dd>00200N · Introduction to Database Systems</dd></div>
+      <div><dt>Faculty</dt><dd>Computer and Data Sciences</dd></div>
+      <div><dt>Semester</dt><dd>Fall 2026</dd></div>
+      <div><dt>Submission</dt><dd>Friday 18 December 2026</dd></div>
+    </div>
+  </div>
+
+  <div>
+    <table class="cover-team">
+      <thead>
+        <tr><th style="width:68%">Author</th><th>ID</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Anas Ahmed Hassan</td><td class="id">2505024</td></tr>
+      </tbody>
+    </table>
+    <div class="cover-foot">
+      <span>Alexandria · Cairo · Giza · New Cairo</span>
+      <span>Database project · 2026</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- Contents                                                              -->
+<!-- ===================================================================== -->
+<section class="chapter" id="contents">
+  <div class="kicker">Navigation</div>
+  <h1>What is inside</h1>
+  <ol class="toc">
+    <li><a href="#brief">1 · Project brief</a></li>
+    <li><a href="#requirements">2 · Requirements and scope</a></li>
+    <li><a href="#architecture">3 · System architecture</a></li>
+    <li><a href="#database">4 · Database design</a></li>
+    <li class="sub"><a href="#erd">4.1 Entity–relationship model</a></li>
+    <li class="sub"><a href="#dictionary">4.2 Table dictionary</a></li>
+    <li class="sub"><a href="#normalization">4.3 Normalization and integrity</a></li>
+    <li class="sub"><a href="#tradeoffs">4.4 Design decisions and trade-offs</a></li>
+    <li><a href="#logic">5 · Core business logic</a></li>
+    <li><a href="#screens">6 · Screen-by-screen logic</a></li>
+    <li><a href="#reports">7 · The four required reports</a></li>
+    <li><a href="#testing">8 · Testing and validation</a></li>
+    <li><a href="#delivery">9 · Delivery and schedule</a></li>
+    <li><a href="#conclusion">10 · Conclusion and future work</a></li>
+    <li><a href="#runbook">Appendix A · Runbook and demo accounts</a></li>
+    <li><a href="#sql">Appendix B · Selected SQL</a></li>
+  </ol>
+  <div class="note" style="margin-top:12mm">
+    <p><strong>Reading note.</strong> Screenshots show the live PHP application with the seeded demo data. Images are printed in colour; the report typography stays black and white. The database contains only fictional customers, staff and payments.</p>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- 1 Brief                                                               -->
+<!-- ===================================================================== -->
+<section class="chapter" id="brief">
+  <div class="kicker">01 · Project brief</div>
+  <h1>A rental business,<br>written as data.</h1>
+
+  <p class="lead">Drively is a car-rental system for a company with four offices: Alexandria Downtown, Cairo Nasr City, Giza Smart Village and New Cairo. The project turns the daily paper trail of a rental counter — cars, customers, bookings, keys, payments and workshop time — into a relational database with a working web interface.</p>
+
+  <p>The brief asks for more than a set of tables. The system has to register cars and change their status, support several offices, keep customer accounts, automate the reservation, pickup, return and payment cycle, search the fleet by its specifications, and answer four management questions with reports. Each of those actions must leave the database consistent when something goes wrong: two customers trying to book the same car, a payment larger than the balance, a return after the agreed date, or a status change on a car that is currently rented.</p>
+
+  <p>The design therefore treats the database as the source of truth. Availability is not a checkbox; it is derived from the car's status, its reservation intervals and its maintenance intervals. Money is not a “paid” flag; it is a ledger of payment rows. Car status is not overwritten silently; every change is appended to a history table so the company can answer what was true on a past date.</p>
+
+
+  <h2>What was delivered</h2>
+  <p class="group-label">Application and data</p>
+  <div class="feature-grid">
+    <div class="feature"><span class="tag">Runtime</span><h4>Working web application</h4><p>A PHP 8 application with public pages, customer accounts, a staff console, transaction-safe booking and CSV export, served by Apache with MySQL/MariaDB under XAMPP.</p></div>
+    <div class="feature"><span class="tag">Database</span><h4>Normalized relational schema</h4><p>Eleven tables in third normal form, lookup tables instead of ENUMs, foreign keys with <code>ON DELETE RESTRICT</code>, checks, indexes and two helper views.</p></div>
+    <div class="feature"><span class="tag">Database</span><h4>XAMPP SQL scripts</h4><p><code>schema.sql</code>, <code>sample_data.sql</code> and <code>reports.sql</code> create, populate and query the MariaDB database used by the live demo.</p></div>
+    <div class="feature"><span class="tag">Operations</span><h4>Four required reports</h4><p>Reservations in a period, car status on a chosen day, one customer's reservations with model and plate, and daily payments in a period — each printable and exportable.</p></div>
+  </div>
+
+  <p class="group-label page-break">Evidence and presentation</p>
+  <div class="feature-grid">
+    <div class="feature"><span class="tag">Evidence</span><h4>Chen ERD, screenshots and tests</h4><p>A two-panel entity–relationship diagram in the lecture notation, colour screenshots, a screen logic manual, a test matrix and a repeatable demo dataset.</p></div>
+    <div class="feature"><span class="tag">Presentation</span><h4>Branded, responsive UI</h4><p>A warm editorial identity, studio car photography, a stylized map of the four cities and print styles for every report.</p></div>
+  </div>
+
+  <div class="keep-together">
+  <h2>The demo database at a glance</h2>
+  <table class="grid compact">
+    <thead><tr><th>Measure</th><th class="num">Value</th><th>Measure</th><th class="num">Value</th></tr></thead>
+    <tbody>
+      <tr><td>Tables</td><td class="num">11</td><td>Offices</td><td class="num">4</td></tr>
+      <tr><td>Car models</td><td class="num">16</td><td>Cars</td><td class="num">24</td></tr>
+      <tr><td>Customers</td><td class="num">12</td><td>Staff accounts</td><td class="num">3</td></tr>
+      <tr><td>Reservations</td><td class="num">79</td><td>Payments</td><td class="num">108</td></tr>
+      <tr><td>Maintenance jobs</td><td class="num">3</td><td>Status log entries</td><td class="num">106</td></tr>
+      <tr><td>Recorded payments</td><td class="num">EGP 531,936</td><td>Active / rented / out of service</td><td class="num">16 / 6 / 2</td></tr>
+    </tbody>
+    <caption>Loaded into MariaDB on 11 December 2026 from <code>schema.sql</code> and <code>sample_data.sql</code>. Reservation dates span October 2026 to February 2027 so every report has rows.</caption>
+  </table>
+
+  <div class="note">
+    <p><strong>Why the numbers matter.</strong> The dataset is deliberately unbalanced: some cars are rented, two are in the workshop, and reservations cover past, current and future dates. This makes the four reports and the availability search demonstrate real behaviour instead of empty tables.</p>
+  </div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- 2 Requirements                                                        -->
+<!-- ===================================================================== -->
+<section class="chapter" id="requirements">
+  <div class="kicker">02 · Requirements and scope</div>
+  <h1>Every requirement,<br>answered in the build.</h1>
+
+  <p class="lead">The project brief is the contract. The table below maps each requested capability to the place where it is implemented and to the evidence a reader can inspect.</p>
+
+  <table class="grid">
+    <thead><tr><th style="width:7%">#</th><th style="width:29%">Requirement</th><th>Implementation</th><th style="width:18%">Evidence</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">R1</td><td>Register a car and update its status</td><td>Staff fleet register form inserts a <code>Car</code> row and an initial <code>CarStatusLog</code> row in one transaction. It accepts an optional JPG/PNG photo, resizes it to a 1400 px PNG and stores the path in <code>Car.ImagePath</code>. The car detail page changes status and appends a reason to the log; cars with an active rental are blocked.</td><td>§6.7; Figure 8</td></tr>
+      <tr><td class="mono">R2</td><td>Support multiple offices</td><td><code>Office</code> is a first-class table. Each car has a home office; each reservation records separate pickup and return offices. A stylized map shows all four branches.</td><td>§4.2; §6.10</td></tr>
+      <tr><td class="mono">R3</td><td>Customer accounts</td><td>Registration validates identity, licence, email and password; passwords are hashed. Customers sign in to see their own reservations, balances and payment history.</td><td>§6.4–6.5; Figures 5–6</td></tr>
+      <tr><td class="mono">R4</td><td>Reserve a car</td><td>The car page checks availability for the chosen interval and creates a <code>RESERVED</code> reservation plus a 30% deposit payment inside a single transaction.</td><td>§5.2; Figure 4</td></tr>
+      <tr><td class="mono">R5</td><td>Automate pickup and return</td><td>Pickup moves the reservation to <code>PICKED_UP</code>, sets the car to <code>RENTED</code> and logs the change. Return calculates any late fee, restores the car to <code>ACTIVE</code>, closes the reservation and records the final balance.</td><td>§5.4–5.5; Figure 9</td></tr>
+      <tr><td class="mono">R6</td><td>Payments</td><td>Payments are an append-only ledger. Deposits, customer payments, staff payments and final balances share one table with a method, a type and a note. Overpayment is refused.</td><td>§5.6; §6.8</td></tr>
+      <tr><td class="mono">R7</td><td>Search by car specifications</td><td>The fleet page filters by office, pickup/return dates, category, transmission, fuel, minimum seats, maximum daily rate and a text query over manufacturer, model and plate.</td><td>§6.2; Figure 3</td></tr>
+      <tr><td class="mono">R8</td><td>Four management reports</td><td>Reservations in a period; status of every car on a chosen day; one customer's reservations with model and plate; daily payments in a period. All four print and export to CSV.</td><td>§7; Figures 11–14</td></tr>
+      <tr><td class="mono">R9</td><td>Populated demo data</td><td>24 cars, 16 models, 12 customers, 79 reservations, 108 payments, 3 maintenance jobs and 106 status entries, all generated consistently.</td><td>§1; §8.2</td></tr>
+      <tr><td class="mono">R10</td><td>Data integrity</td><td>Primary keys, foreign keys, unique constraints, checks, restrictive deletes and explicit transactions protect the rules the application depends on.</td><td>§4.3–4.4; §8.3</td></tr>
+    </tbody>
+    <caption>Requirement traceability. The report uses the same identifiers throughout.</caption>
+  </table>
+
+  <h2>Scope and assumptions</h2>
+  <div class="lead-cols">
+    <div>
+      <h3>In scope</h3>
+      <ul>
+        <li>One rental company, one currency (EGP) and local Egyptian time.</li>
+        <li>Four offices, one-way rentals between offices, and cars assigned to a home office.</li>
+        <li>Customer self-service: register, search, reserve, pay a balance, cancel a reservation.</li>
+        <li>Staff back office: fleet, reservations, pickup, return, payments, customers, reports.</li>
+        <li>Maintenance periods that make a car unavailable even when its status is active.</li>
+        <li>A complete audit trail of car status changes.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Deliberately out of scope</h3>
+      <ul>
+        <li>Real card processing or a payment gateway. The system records payments; it never stores card data.</li>
+        <li>Insurance claims, traffic fines, fuel reconciliation and damage assessment.</li>
+        <li>GPS tracking, mobile apps and SMS/email delivery.</li>
+        <li>Multi-car reservations and long-term leasing contracts.</li>
+        <li>Enforcing different permissions for <code>ADMIN</code> and <code>AGENT</code>; both are trusted staff roles and are recorded for accountability.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note">
+    <p><strong>Runtime choice.</strong> The demo runs on XAMPP: Apache serves the PHP application and MariaDB 10.4 stores the <code>car_rental</code> database. <code>schema.sql</code> and <code>sample_data.sql</code> create and populate it, and <code>config.php</code> connects through PDO. The trade-off is explicit: the demo requires the XAMPP services to be running, which is exactly the environment the course requires.</p>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- 3 Architecture                                                        -->
+<!-- ===================================================================== -->
+<section class="chapter" id="architecture">
+  <div class="kicker">03 · System architecture</div>
+  <h1>Three layers,<br>one source of truth.</h1>
+
+  <p class="lead">The application is a small monolithic PHP app. That is a deliberate choice for a course project: the whole request path is visible, the SQL is explicit, and there is no hidden ORM behaviour between the interface and the database.</p>
+
+  <table class="grid">
+    <thead><tr><th style="width:18%">Layer</th><th style="width:30%">Technology</th><th>Responsibility</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Presentation</strong></td><td>PHP view templates, hand-written CSS, small vanilla JavaScript</td><td>Public marketing pages, fleet cards, forms, customer account pages, staff console, printable reports. The layout is responsive; report pages have dedicated print CSS.</td></tr>
+      <tr><td><strong>Application</strong></td><td>PHP 8, Apache, PDO</td><td>Front-controller routing, session authentication, server-side validation, role guards, business rules, transaction boundaries and CSV generation.</td></tr>
+      <tr><td><strong>Data</strong></td><td>MariaDB 10.4 (XAMPP MySQL), InnoDB</td><td>Persistent entities, lookup tables, constraints, indexes, views, aggregate queries, row locks and the status audit trail.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Request lifecycle</h2>
+  <p>A request moves through the same five stages on every screen:</p>
+  <ol>
+    <li><strong>Route and identity.</strong> Apache and <code>.htaccess</code> send the request to <code>index.php</code>. <code>current_user()</code> restores the session user; <code>require_customer()</code> or <code>require_staff()</code> rejects the wrong audience.</li>
+    <li><strong>Input parsing.</strong> Dates, integers and filters are parsed defensively. Invalid values fall back to defaults or a flash message; they never reach SQL as raw text.</li>
+    <li><strong>Business check.</strong> The route applies its rules: availability, state transitions, balance limits, ownership and status restrictions.</li>
+    <li><strong>Database work.</strong> Reads use PDO prepared statements with native prepares. Multi-table writes run inside <code>beginTransaction()</code>; reservation creation also locks the car row with <code>SELECT … FOR UPDATE</code>.</li>
+    <li><strong>Render or redirect.</strong> A successful write redirects (POST–redirect–GET) so refreshing does not repeat it; a failure re-renders with a message.</li>
+  </ol>
+
+  <pre class="arch-flow">Browser
+  │  GET /drively/fleet?office_id=2&amp;pickup=…&amp;return=…
+  ▼
+Apache + .htaccess  ──►  index.php  ──►  parse + validate
+  │                                         │
+  │                                         ▼
+  │                                 PDO prepared SQL  ──►  MariaDB (InnoDB)
+  │                                         │
+  └─────────────  PHP view + layout  ◄──────┘
+
+POST /drively/reserve/12
+  └── START TRANSACTION ─► SELECT … FOR UPDATE ─► re-check availability
+                          └► INSERT Reservation ─► INSERT 30% Payment ─► COMMIT</pre>
+
+  <h2>Code map</h2>
+  <table class="grid compact">
+    <thead><tr><th style="width:32%">File</th><th>What it contains</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">index.php</td><td>Front controller: routes, auth, validation, availability, transactions, reports and CSV export.</td></tr>
+      <tr><td class="mono">config.php</td><td>PDO connection, sessions, authentication, URL/format helpers, rendering and domain functions.</td></tr>
+      <tr><td class="mono">schema.sql</td><td>MariaDB/MySQL schema: 11 tables, lookup rows, checks, indexes and two views.</td></tr>
+      <tr><td class="mono">reports.sql</td><td>Four required reports plus integrity checks, ready for phpMyAdmin.</td></tr>
+      <tr><td class="mono">sample_data.sql</td><td>Demo rows for offices, models, cars, customers, staff, reservations, payments, maintenance and status logs.</td></tr>
+      <tr><td class="mono">views/</td><td>Layouts, public and customer pages, staff console, reports and shared partials.</td></tr>
+      <tr><td class="mono">assets/</td><td>CSS, responsive and print rules, JavaScript, icons, fonts and studio car photography.</td></tr>
+      <tr><td class="mono">report/</td><td>Chen ERD generator, report source, colour screenshots, fonts, logo and this PDF.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Security and reliability</h2>
+  <div class="lead-cols">
+    <div>
+      <h3>What is protected</h3>
+      <ul>
+        <li>Passwords use PHP <code>password_hash()</code> (bcrypt) and <code>password_verify()</code>; plaintext is never stored.</li>
+        <li>Session cookies are <code>HttpOnly</code> and <code>SameSite=Lax</code>; the session ID is regenerated on sign-in.</li>
+        <li>Every query is a PDO prepared statement with native prepares; search text is bound. <code>require_customer()</code> and <code>require_staff()</code> guard each audience, and reservation ownership is checked.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Known limits</h3>
+      <ul>
+        <li>No CSRF token or login rate limiting; production would add a per-session token and throttling.</li>
+        <li>The XAMPP/MariaDB deployment is sized for a course presentation and has not been load-tested.</li>
+        <li>Payment is recorded, not captured; no card data enters the system.</li>
+        <li>Dates are naive local datetimes; a multi-timezone deployment would store UTC.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- 4 Database                                                            -->
+<!-- ===================================================================== -->
+<section class="chapter" id="database">
+  <div class="kicker">04 · Database design</div>
+  <h1>The model behind<br>the counter.</h1>
+
+  <p class="lead">The schema separates things that change at different speeds: a car model is stable, a physical car changes office and status, a reservation freezes the rate it was sold at, and a payment records what actually happened. Lookup tables replace fragile ENUM columns, and the status log preserves history instead of overwriting it.</p>
+
+  <h2 id="erd">4.1 Entity–relationship model</h2>
+  <p>The model is drawn in the Chen notation used in the lectures: rectangles for entities, diamonds for relationships, ovals for attributes, underlined key attributes, and <code>(min,max)</code> cardinality labels on the relationship lines. A full eleven-entity diagram cannot stay readable on one A4 page, so it is split into two landscape panels. Part A covers customers, reservations, payments and the shared car and office references. Part B covers the fleet, staff, maintenance and the append-only status history. <code>Car</code>, <code>CarModel</code> and <code>Office</code> appear in both panels and are labelled as shared.</p>
+  <p>Read a cardinality pair from the entity towards the relationship. For example, <code>Customer — MAKES — Reservation</code> carries <code>(0,N)</code> at Customer and <code>(1,1)</code> at Reservation: a customer may have no bookings or many, but each booking has exactly one customer. The same convention gives <code>Car — BOOKED AS — Reservation</code> its <code>(0,N)</code> at Car and <code>(1,1)</code> at Reservation.</p>
+
+  <h3>Relationship summary</h3>
+  <p>Every business relationship in the model is one-to-many. One office employs many staff, owns many cars and hosts many maintenance jobs; one model describes many cars; one status classifies many cars and many log entries. One customer makes many reservations, and one car accumulates many reservations, maintenance periods and status-log rows. One reservation owns many payments, and one reservation status classifies many reservations. The two office roles on <code>Reservation</code> — pickup and return — are separate foreign keys, which supports one-way rentals without duplicating office data.</p>
+
+  <div class="erd-page">
+    <div class="kicker">04 · Database design · Entity–relationship model · 1 of 2</div>
+    <figure>
+      <img src="screens/erd-core.png" alt="Chen entity–relationship diagram, part A: customers, reservations, offices and payments">
+      <figcaption><b>Figure 1A.</b> Chen ERD, part A. Rectangles are entities, diamonds are relationships, ovals are attributes; underlined attributes are primary keys and <code>(min,max)</code> labels state cardinality.</figcaption>
+    </figure>
+  </div>
+
+  <div class="erd-page erd-page-last">
+    <div class="kicker">04 · Database design · Entity–relationship model · 2 of 2</div>
+    <figure>
+      <img src="screens/erd-fleet.png" alt="Chen entity–relationship diagram, part B: fleet, staff, maintenance and status history">
+      <figcaption><b>Figure 1B.</b> Chen ERD, part B. The shared Car, CarModel and Office entities are repeated; <code>ImagePath</code> stores the optional uploaded photo, <code>HomeOffice</code> completes the Car–Office relationship and <code>CarStatusLog</code> records every status change.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="dictionary">4.2 Table dictionary</h2>
+  <p>The physical schema uses surrogate integer primary keys, except for the two status lookups where a short code is a natural, stable key. All business tables use <code>ON DELETE RESTRICT</code>: a customer, car or reservation with history is never silently removed.</p>
+
+  <table class="grid compact">
+    <thead><tr><th style="width:15%">Table</th><th style="width:9%">PK</th><th>Key columns</th><th style="width:35%">Purpose and constraints</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Office</strong></td><td class="mono">OfficeID</td><td>OfficeName, AddressLine, City, Country, Phone</td><td>Four rental branches. <code>UNIQUE (OfficeName, City)</code> prevents duplicate branch names in one city.</td></tr>
+      <tr><td><strong>Staff</strong></td><td class="mono">StaffID</td><td>FullName, Email, PasswordHash, Role, OfficeID</td><td>Staff sign-in and accountability. Role is <code>ADMIN</code> or <code>AGENT</code>; email is unique; office is a restricted FK.</td></tr>
+      <tr><td><strong>CarModel</strong></td><td class="mono">ModelID</td><td>Manufacturer, ModelName, Category, Transmission, FuelType, Seats, DailyRate</td><td>Reusable specification and price. <code>UNIQUE (Manufacturer, ModelName)</code>; checks on seats and rate.</td></tr>
+      <tr><td><strong>CarStatus</strong></td><td class="mono">StatusCode</td><td>StatusName</td><td>Lookup: Active, Rented, Out of Service. Replaces a fragile ENUM and gives the UI a printable label.</td></tr>
+      <tr><td><strong>Car</strong></td><td class="mono">CarID</td><td>PlateID, ModelID, ProductionYear, Color, CurrentOdometer, HomeOfficeID, StatusCode, ImagePath</td><td>One physical vehicle. Plate is unique; year is checked 1950–2100; odometer cannot be negative; all three FKs are restricted. <code>ImagePath</code> is a nullable relative path to an uploaded photo; when empty the interface falls back to category artwork.</td></tr>
+      <tr><td><strong>Customer</strong></td><td class="mono">CustomerID</td><td>FirstName, LastName, Email, Phone, AddressLine, City, Country, LicenseNumber, LicenseExpiry, PasswordHash, CreatedAt</td><td>Renter identity and login. Email and licence number are unique. Password is a hash, never plaintext.</td></tr>
+      <tr><td><strong>ReservationStatus</strong></td><td class="mono">StatusCode</td><td>StatusName</td><td>Lookup: Reserved, Picked Up, Returned, Cancelled, No Show.</td></tr>
+      <tr><td><strong>Reservation</strong></td><td class="mono">ReservationID</td><td>CustomerID, CarID, PickupOfficeID, ReturnOfficeID, PickupDateTime, ReturnDateTime, StatusCode, DailyRateCharged, TotalAmount, CreatedAt</td><td>The rental contract. Checks enforce a positive interval and non-negative money. Four restricted FKs plus the status FK.</td></tr>
+      <tr><td><strong>Payment</strong></td><td class="mono">PaymentID</td><td>ReservationID, PaymentDate, Amount, PaymentMethod, PaymentType, Notes</td><td>Append-only money ledger. <code>Amount &gt; 0</code>; the reservation FK is restricted. Deposit, Rental and final balance rows share the table.</td></tr>
+      <tr><td><strong>Maintenance</strong></td><td class="mono">MaintenanceID</td><td>CarID, OfficeID, StartDate, EndDate, Description, Cost</td><td>Workshop periods. <code>EndDate NULL</code> means still open; check prevents an end before the start; cost cannot be negative.</td></tr>
+      <tr><td><strong>CarStatusLog</strong></td><td class="mono">LogID</td><td>CarID, StatusCode, ChangedAt, ChangedBy, Reason</td><td>Append-only audit trail. It is the source for the “status on a day” report and for the history panel on the car screen.</td></tr>
+    </tbody>
+    <caption>Column lists are abbreviated to the significant attributes; the full DDL is in <code>schema.sql</code>.</caption>
+  </table>
+
+  <h2 id="normalization">4.3 Normalization and integrity</h2>
+
+  <h3>First normal form</h3>
+  <p>Every column holds one atomic value. A car has one plate, one model and one home office; a reservation has one customer, one car and one pickup/return pair; a payment has one amount and one method. There are no repeating groups such as “car 1, car 2, car 3” inside a reservation row, and no comma-separated lists of extras. Multi-valued facts become rows, not columns: a car's many reservations live in <code>Reservation</code>, its many workshop visits live in <code>Maintenance</code>, and its many status changes live in <code>CarStatusLog</code>.</p>
+
+  <h3>Second normal form</h3>
+  <p>Every table has a single-column primary key. There are no composite keys and therefore no non-key attribute that depends on only part of a key. The two lookup tables use a short status code as their primary key, and their only other attribute — the printable status name — depends on that code alone.</p>
+
+  <h3>Third normal form</h3>
+  <p>Non-key attributes depend on the key, the whole key and nothing but the key:</p>
+  <ul>
+    <li>Manufacturer, category, transmission, fuel, seats and daily rate live in <code>CarModel</code>, not repeated on every <code>Car</code> row. A rate change is one update, not twenty-four.</li>
+    <li>Office name, address, city and phone live in <code>Office</code>. A reservation stores only the office IDs.</li>
+    <li>Status names live in <code>CarStatus</code> and <code>ReservationStatus</code>, not as loose text on every row.</li>
+    <li>Customer address and licence data live once in <code>Customer</code>, not copied into each reservation.</li>
+  </ul>
+
+  <p>Two deliberate, documented exceptions are snapshots rather than normalization errors:</p>
+  <ul>
+    <li><strong>Reservation.DailyRateCharged and TotalAmount</strong> freeze the commercial terms at the moment of booking. If the model's rate rises next month, an existing contract must not change. The values are derived when the row is created and then protected as history.</li>
+    <li><strong>Car.StatusCode</strong> duplicates the latest row in <code>CarStatusLog</code> for fast reads. The log remains the audit source; both are written in the same transaction. This is controlled redundancy for performance and audit, not an uncontrolled copy.</li>
+  </ul>
+
+  <p>Derived values that do not need history are not stored at all. The amount paid and the outstanding balance are computed by aggregating <code>Payment</code> rows at read time; there is no <code>Paid</code> boolean that could drift out of sync. The number of rental days is computed from the interval, so a one-day rental can never be charged as zero days.</p>
+
+  <div class="keep-together">
+  <h3>Keys, constraints and deletion policy</h3>
+  <table class="grid compact">
+    <thead><tr><th style="width:30%">Rule</th><th>How the database enforces it</th></tr></thead>
+    <tbody>
+      <tr><td>Every row is identifiable</td><td>Surrogate primary key on every business table; natural unique keys on plate, email, licence, office name/city and manufacturer/model.</td></tr>
+      <tr><td>No orphan history</td><td>Foreign keys on every relationship, with <code>ON DELETE RESTRICT</code>. Deleting a car that has reservations or maintenance fails.</td></tr>
+      <tr><td>Valid dates and money</td><td><code>CHECK (ReturnDateTime &gt; PickupDateTime)</code>, non-negative rates/totals, positive payment amounts, non-negative odometer and maintenance cost.</td></tr>
+      <tr><td>Valid year</td><td><code>CHECK (ProductionYear BETWEEN 1950 AND 2100)</code>.</td></tr>
+      <tr><td>No duplicate operational records</td><td>Unique plate, email, licence and office-name-per-city; application-level overlap check for reservations.</td></tr>
+      <tr><td>Atomic multi-table writes</td><td><code>START TRANSACTION</code> around reservation creation, pickup, return and status updates; reservation creation also locks the car row with <code>SELECT … FOR UPDATE</code>. Rollback on any exception.</td></tr>
+      <tr><td>Historical truth</td><td><code>CarStatusLog</code> is append-only by design; the application has no update or delete path for log rows.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Indexes and views</h3>
+  <p>The schema defines indexes on every foreign-key and date column used by the screens and reports: <code>Car(ModelID)</code>, <code>Car(HomeOfficeID)</code>, <code>Reservation(CustomerID)</code>, <code>Reservation(CarID, PickupDateTime, ReturnDateTime)</code>, <code>Reservation(PickupDateTime)</code>, <code>Payment(PaymentDate)</code>, <code>Payment(ReservationID)</code>, <code>Maintenance(CarID, StartDate, EndDate)</code> and <code>CarStatusLog(CarID, ChangedAt)</code>. They keep the availability check and the four reports from scanning whole tables as the demo grows.</p>
+  <p>Two views document common reads: <code>vw_ActiveCar</code> joins an active car to its model and office, and <code>vw_CurrentCarStatus</code> returns each car's latest logged status. They are reference aids; the application uses explicit queries so the report SQL stays readable.</p>
+
+  <div class="note">
+    <p><strong>MariaDB and InnoDB.</strong> The running database is MySQL-compatible MariaDB 10.4 inside XAMPP. Money is stored as <code>DECIMAL(10,2)</code>; InnoDB enforces the foreign keys, checks and unique constraints in <code>schema.sql</code>. The application uses explicit PDO queries, so every query printed in this report is the query that runs against the live database.</p>
+  </div>
+
+  <h2 id="tradeoffs">4.4 Design decisions and trade-offs</h2>
+  <table class="grid compact">
+    <thead><tr><th style="width:27%">Decision</th><th style="width:27%">Alternative considered</th><th>Reason and trade-off</th></tr></thead>
+    <tbody>
+      <tr><td>Status lookups with foreign keys</td><td><code>ENUM</code> or free-text status columns</td><td>A lookup gives referential integrity, a printable label and a portable DDL. The cost is one extra join; the benefit is that a typo cannot create a new status.</td></tr>
+      <tr><td>Surrogate integer keys</td><td>Natural keys such as plate or email</td><td>Surrogates keep relationships stable when a plate is re-registered or a customer changes email. The natural values still carry unique constraints, so duplicates are refused.</td></tr>
+      <tr><td>Current status plus append-only log</td><td>Only the log, or only the current column</td><td>The current column keeps screens fast; the log makes the “status on a day” report possible. Both are written in one transaction, so they cannot diverge silently.</td></tr>
+      <tr><td>Frozen rate and total on the reservation</td><td>Always join the current model rate</td><td>A contract must not change when the price list changes. The snapshot is controlled redundancy; the day count and current rate are still available for new quotes.</td></tr>
+      <tr><td>Derived paid and balance values</td><td>A <code>Paid</code> boolean on the reservation</td><td>Aggregating the payment ledger cannot drift after a partial payment or a late fee. The cost is a small aggregate on each read.</td></tr>
+      <tr><td>Restrictive deletes</td><td><code>ON DELETE CASCADE</code></td><td>Rental history is financial history. Cancelling or flagging is allowed; deleting a customer, car or reservation that has payments is not.</td></tr>
+      <tr><td>MariaDB under XAMPP</td><td>A flat-file database or a hosted server</td><td>The course requires XAMPP and a server database. MariaDB gives real <code>DECIMAL</code> types, enforced foreign keys and row-level locking; the cost is that Apache and MySQL must be running for the demo.</td></tr>
+    </tbody>
+    <caption>Each choice is a deliberate constraint on the application, not an accident of the framework.</caption>
+  </table>
+</section>
+
+<!-- ===================================================================== -->
+<!-- 5 Logic                                                               -->
+<!-- ===================================================================== -->
+<section class="chapter" id="logic">
+  <div class="kicker">05 · Core business logic</div>
+  <h1>Rules that survive<br>a second click.</h1>
+
+  <p class="lead">The difficult part of a rental system is not the form; it is what happens when two requests arrive together, when a car is in the workshop, or when a customer returns a day late. This section describes the invariants and the transactions that protect them.</p>
+
+  <h2>5.1 Availability is an interval, not a flag</h2>
+  <p>A car is offered only when three conditions hold: its current status is <code>ACTIVE</code>, no <code>RESERVED</code> or <code>PICKED_UP</code> reservation overlaps the requested interval, and no maintenance period overlaps it. Intervals are half-open:</p>
+  <pre>overlap  ⇔  existing_start &lt; requested_end  AND  existing_end &gt; requested_start</pre>
+  <p>Half-open comparison is what makes a same-day handover possible. A reservation ending at 10:00 and the next one starting at 10:00 do not overlap. A one-minute gap is still a gap; a one-minute intersection is a conflict. The fleet query uses <code>NOT EXISTS</code> for both reservations and maintenance, so a car in the workshop is never shown even if its status has not yet been changed.</p>
+
+  <pre>SELECT c.*, m.Manufacturer, m.ModelName, m.DailyRate, o.OfficeName
+FROM Car c
+JOIN CarModel m ON m.ModelID = c.ModelID
+JOIN Office  o ON o.OfficeID = c.HomeOfficeID
+WHERE c.StatusCode = 'ACTIVE'
+  AND c.HomeOfficeID = ?
+  AND NOT EXISTS (
+      SELECT 1 FROM Reservation r
+      WHERE r.CarID = c.CarID
+        AND r.StatusCode IN ('RESERVED', 'PICKED_UP')
+        AND r.PickupDateTime &lt; ?   -- requested return
+        AND r.ReturnDateTime  &gt; ?) -- requested pickup
+  AND NOT EXISTS (
+      SELECT 1 FROM Maintenance mt
+      WHERE mt.CarID = c.CarID
+        AND mt.StartDate &lt; ?       -- requested return date
+        AND (mt.EndDate IS NULL OR mt.EndDate &gt;= ?))</pre>
+
+  <h2>5.2 Reserving a car</h2>
+  <p>The reserve action is a single InnoDB transaction. It validates the interval and the car's status before opening the transaction, then locks the car row, re-checks availability, inserts the reservation and records a 30% deposit. If anything fails, both rows disappear together.</p>
+  <ol>
+    <li>Parse pickup and return; reject a missing, reversed or past interval.</li>
+    <li>Load the car and reject anything not <code>ACTIVE</code>.</li>
+    <li>Compute <code>days = ceil((return − pickup) / 24h)</code>, with a minimum of one day; compute <code>total = daily rate × days</code>.</li>
+    <li><code>START TRANSACTION</code>; lock the car row with <code>SELECT CarID FROM Car WHERE CarID = ? FOR UPDATE</code>; re-run <code>is_available()</code> to close the race between two customers.</li>
+    <li>Insert <code>Reservation</code> with <code>RESERVED</code>, the frozen rate and total; insert the 30% deposit as a <code>Card / Deposit</code> payment.</li>
+    <li>Commit, then redirect to the reservation detail page. On conflict, roll back and show a friendly “just booked” message.</li>
+  </ol>
+
+  <h2>5.3 The reservation state machine</h2>
+  <table class="grid compact">
+    <thead><tr><th style="width:18%">From</th><th style="width:18%">To</th><th style="width:20%">Actor</th><th>Guard and side effects</th></tr></thead>
+    <tbody>
+      <tr><td><code>RESERVED</code></td><td><code>PICKED_UP</code></td><td>Staff</td><td>Car must not be out of service. Sets car to <code>RENTED</code>; appends a status log row.</td></tr>
+      <tr><td><code>RESERVED</code></td><td><code>CANCELLED</code></td><td>Customer or staff</td><td>Only before pickup. The deposit is non-refundable by policy; no money rows are deleted.</td></tr>
+      <tr><td><code>PICKED_UP</code></td><td><code>RETURNED</code></td><td>Staff</td><td>Computes any late fee, updates the total, restores the car to <code>ACTIVE</code>, appends a log row, records the remaining balance if positive.</td></tr>
+      <tr><td><code>RESERVED</code></td><td><code>NO_SHOW</code></td><td>Seed / terminal</td><td>Terminal state used in the demo to show a missed pickup; no automatic transition is exposed in the UI.</td></tr>
+      <tr><td><code>RETURNED</code>, <code>CANCELLED</code>, <code>NO_SHOW</code></td><td>—</td><td>—</td><td>Terminal. The UI disables further pickup, return, cancel and payment actions.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>5.4 Pickup</h2>
+  <p>Pickup is staff-only and is allowed only from <code>RESERVED</code>. The route refuses a car marked <code>OUT_OF_SERVICE</code>, then updates the reservation, the car and the status log in one transaction. The car's current status becomes <code>RENTED</code>; the log records the staff member's name and the reservation number as the reason. The reservation detail page then shows Return as the next valid action.</p>
+
+  <h2>5.5 Return and late fees</h2>
+  <p>Return is allowed only from <code>PICKED_UP</code>. The scheduled return is compared with the actual local time. If the car is late, the system charges <strong>1.25 × the daily rate for each started late day</strong>:</p>
+  <pre>late_days = ceil((now − scheduled_return) / 24h)
+late_fee  = late_days × daily_rate × 1.25
+new_total = old_total + late_fee</pre>
+  <p>The same transaction updates the reservation total and status, sets the car back to <code>ACTIVE</code>, appends a log row, and inserts a final payment for any positive balance. The payment note records the late days and the fee, so the customer's receipt and the daily payments report tell the same story.</p>
+
+  <h2>5.6 Payments are a ledger</h2>
+  <p>Every payment is a row with a date, amount, method, type and note. A reservation's paid amount is <code>SUM(Amount)</code>; its balance is <code>max(0, TotalAmount − paid)</code>. The application refuses a payment of zero, a negative amount, or an amount greater than the remaining balance. A deposit is 30% at booking; later payments can be partial; the return step settles whatever remains. No payment row is ever updated or deleted, so the history of a contract is reproducible.</p>
+
+  <h2>5.7 Status changes and history</h2>
+  <p>Staff can change a car between <code>ACTIVE</code>, <code>RENTED</code> and <code>OUT_OF_SERVICE</code> from the car screen. If the car has a <code>PICKED_UP</code> reservation, setting it to <code>ACTIVE</code> or <code>OUT_OF_SERVICE</code> is blocked: the return transaction is the only path back to <code>ACTIVE</code>. Every accepted change writes <code>Car.StatusCode</code> and appends a <code>CarStatusLog</code> row with the timestamp, the staff member and a reason. Registering a new car also writes an initial log row, so every car has a history from day one.</p>
+
+  <h2>5.8 Concurrency and failure behaviour</h2>
+  <p>InnoDB serializes competing writes on the same car row. The reservation transaction locks that row with <code>SELECT … FOR UPDATE</code> before re-checking availability, so a second request waits, then sees the first booking and is refused cleanly. A failed write rolls back the reservation and deposit together. The UI follows POST–redirect–GET, so a refresh after a successful action cannot repeat it.</p>
+</section>
+
+<!-- ===================================================================== -->
+<!-- 6 Screens                                                             -->
+<!-- ===================================================================== -->
+<section class="chapter" id="screens">
+  <div class="kicker">06 · Screen-by-screen logic</div>
+  <h1>What each screen<br>reads and writes.</h1>
+
+  <p class="lead">The interface has two audiences: customers who browse and book, and staff who operate the fleet. Each screen below states its route, purpose, data access, validation and failure behaviour. The screenshots are colour captures of the live PHP application.</p>
+
+  <!-- 6.1 Home -->
+  <div class="screen" id="screen-home">
+    <h3>6.1 Home — the public entry point</h3>
+    <div class="route">GET /</div>
+    <p>The home page explains the offer and starts a search. It reads the four offices, up to six active cars ordered by daily rate (the premium end of the fleet), the distinct categories, and four headline counts. It computes default pickup and return values (two hours from now, rounded, plus three days) so the search bar is usable without typing. No customer data is read and nothing is written.</p>
+    <dl>
+      <dt>Reads</dt><dd><code>Office</code>; <code>Car</code> joined to <code>CarModel</code> and <code>Office</code>; distinct <code>Category</code>; counts of cars, offices, customers and reservations.</dd>
+      <dt>Writes</dt><dd>None.</dd>
+      <dt>Failure</dt><dd>If no offices exist the page cannot render a search; the seed always provides four. A missing image falls back to the model/category artwork.</dd>
+    </dl>
+    <figure class="shot"><img src="screens/home.png" alt="Drively home page"><figcaption><b>Figure 2.</b> Home page: editorial hero, live fleet counters, a date/office search bar and the start of the category grid.</figcaption></figure>
+  </div>
+
+  <!-- 6.2 Fleet -->
+  <div class="screen" id="screen-fleet">
+    <h3>6.2 Fleet search — availability before presentation</h3>
+    <div class="route">GET /fleet</div>
+    <p>The fleet page is the core search screen. It reads the office list, parses the requested pickup/return interval (falling back to defaults), then runs one query that joins cars, models and offices and excludes every car that is not <code>ACTIVE</code>, is committed to an overlapping reservation, or is in an overlapping maintenance period. Optional filters narrow by category, transmission, fuel, minimum seats, maximum daily rate and a text query over manufacturer, model or plate. The office selector also offers an all-offices view, and results can be sorted by price, model year or seat count. Each result receives its rental day count and estimated total. The template repeats the shared car card.</p>
+    <dl>
+      <dt>Reads</dt><dd><code>Car</code>, <code>CarModel</code>, <code>Office</code>, active <code>Reservation</code> intervals and <code>Maintenance</code> intervals; distinct filter values.</dd>
+      <dt>Writes</dt><dd>None. The search is repeatable and safe to refresh.</dd>
+      <dt>Validation</dt><dd>A return at or before pickup is moved forward by one day instead of producing an empty result; invalid dates fall back to defaults.</dd>
+      <dt>Failure</dt><dd>If no car matches, the template shows a reset/empty state rather than a broken grid.</dd>
+    </dl>
+    <figure class="shot"><img src="screens/fleet.png" alt="Fleet search results"><figcaption><b>Figure 3.</b> Cairo search for 11–14 December 2026: five cars are genuinely free for the interval; rented and workshop cars are absent.</figcaption></figure>
+  </div>
+
+  <!-- 6.3 Car detail -->
+  <div class="screen" id="screen-car">
+    <h3>6.3 Car detail and reservation form</h3>
+    <div class="route">GET /cars/&lt;id&gt; &nbsp;·&nbsp; POST /reserve/&lt;id&gt;</div>
+    <p>The detail page loads one car with its model, office and full specification. It re-checks availability for the requested interval, computes the day count, the estimated total and the 30% deposit, and offers up to three similar active cars from the same category. A signed-in customer sees the reservation form; a guest sees “Sign in to reserve.”</p>
+    <p>The POST handler repeats every check server-side: the interval must be valid and not in the past, the car must be active, and the transaction must still find it available. It then inserts the reservation and deposit, and redirects to the new reservation's detail page. The form can also choose a different return office, which is how one-way rentals are recorded.</p>
+    <dl>
+      <dt>Reads</dt><dd>One <code>Car</code> with <code>CarModel</code> and home <code>Office</code>; reservations and maintenance for availability; similar cars; the office list.</dd>
+      <dt>Writes</dt><dd><code>Reservation</code> and one <code>Payment</code> (30% deposit) in one transaction.</dd>
+      <dt>Failure</dt><dd>Unavailable car, invalid dates or a lost race all return a flash message and a safe redirect; no partial reservation survives.</dd>
+    </dl>
+    <figure class="shot"><img src="screens/car_detail.png" alt="Car detail page with reservation panel"><figcaption><b>Figure 4.</b> Car detail: large studio image, specification grid, live availability, three-day estimate and deposit breakdown.</figcaption></figure>
+  </div>
+
+  <!-- 6.4 Auth -->
+  <div class="screen" id="screen-auth">
+    <h3>6.4 Register and sign in</h3>
+    <div class="route">GET/POST /register &nbsp;·&nbsp; GET/POST /login &nbsp;·&nbsp; GET /logout</div>
+    <p>Registration collects name, contact details, address, licence number and expiry, password and confirmation. Server-side validation requires every field, a valid email, a password of at least eight characters, a matching confirmation and acceptance of the rental terms. A successful insert hashes the password, clears any old session, signs the customer in and redirects to the fleet. A duplicate email or licence is caught as an integrity error and explained without exposing the database message.</p>
+    <p>Login checks the customer table first, then the staff table, using the same generic failure message for both. On success it rotates the session, stores the user type and ID, and sends customers to the fleet or staff to the console. <code>next</code> is accepted only when it is a local path, which prevents an open redirect. Logout clears the session.</p>
+    <dl>
+      <dt>Reads</dt><dd><code>Customer</code> by lowercased email; <code>Staff</code> by email.</dd>
+      <dt>Writes</dt><dd>One <code>Customer</code> row on registration; session data only on login.</dd>
+      <dt>Failure</dt><dd>Validation messages stay on the form; a wrong password never reveals whether the email exists.</dd>
+    </dl>
+    <figure class="shot"><img src="screens/login.png" alt="Sign-in page"><figcaption><b>Figure 5.</b> Sign-in: brand panel, clear form, and one-click demo credentials for the presentation.</figcaption></figure>
+  </div>
+
+  <!-- 6.5 Customer reservations -->
+  <div class="screen" id="screen-account">
+    <h3>6.5 Customer reservations, payments and cancellation</h3>
+    <div class="route">GET /account/reservations &nbsp;·&nbsp; GET /account/reservations/&lt;id&gt;<br>POST …/pay &nbsp;·&nbsp; POST …/cancel</div>
+    <p>The account page lists only the signed-in customer's reservations, ordered so active rentals and upcoming bookings appear before history. For each row it computes the paid total and balance from the payment ledger, and shows the car, plate, offices, dates and status. The detail page repeats the contract, lists every payment and offers Pay or Cancel when the state allows it.</p>
+    <p>Pay accepts a positive amount up to the outstanding balance, records it with the chosen method and returns to the detail page. Cancel is allowed only for <code>RESERVED</code>; it sets <code>CANCELLED</code> and leaves the deposit in place, matching the stated non-refundable policy. A customer can never read or modify another customer's reservation: the route checks ownership and returns 404 if the ID belongs to someone else.</p>
+    <dl>
+      <dt>Reads</dt><dd><code>Reservation</code>, <code>Car</code>, <code>CarModel</code>, <code>Office</code>, <code>ReservationStatus</code> and <code>Payment</code> for one customer.</dd>
+      <dt>Writes</dt><dd>One <code>Payment</code> row, or a status update to <code>CANCELLED</code>.</dd>
+      <dt>Failure</dt><dd>Overpayment, payment on a closed booking, cancellation after pickup and foreign IDs are all refused with a message or 404.</dd>
+    </dl>
+    <figure class="shot"><img src="screens/customer_reservations.png" alt="Customer reservations page"><figcaption><b>Figure 6.</b> “My trips”: status counters, car thumbnails, dates, total, balance and a single clear action per booking.</figcaption></figure>
+  </div>
+
+  <!-- 6.6 Staff dashboard -->
+  <div class="screen" id="screen-dashboard">
+    <h3>6.6 Staff overview</h3>
+    <div class="route">GET /staff</div>
+    <p>The console opens on an operational snapshot: cars on rent, cars available now, revenue recorded this month, open reservations, returns due today, the most recent bookings, cars out of service and a seven-day payments chart. The numbers come from aggregate queries rather than a cached dashboard table, so they cannot go stale.</p>
+    <dl>
+      <dt>Reads</dt><dd>Counts from <code>Car</code>, <code>Reservation</code> and <code>Payment</code>; recent reservations with customer and car details; out-of-service cars; one week of payment totals.</dd>
+      <dt>Writes</dt><dd>None.</dd>
+      <dt>Failure</dt><dd>Empty aggregates are coerced to zero; the chart has a floor so a zero day still renders a baseline.</dd>
+    </dl>
+    <figure class="shot"><img src="screens/staff_dashboard.png" alt="Staff dashboard"><figcaption><b>Figure 7.</b> Staff overview: fleet counters, monthly revenue, open reservations, a seven-day payment chart and out-of-service cars.</figcaption></figure>
+  </div>
+
+  <!-- 6.7 Staff fleet -->
+  <div class="screen" id="screen-staff-fleet">
+    <h3>6.7 Fleet register, car detail and status updates</h3>
+    <div class="route">GET /staff/cars &nbsp;·&nbsp; GET/POST /staff/cars/new &nbsp;·&nbsp; GET /staff/cars/&lt;id&gt;<br>POST /staff/cars/&lt;id&gt;/status &nbsp;·&nbsp; POST /staff/cars/&lt;id&gt;/photo</div>
+    <p>The fleet screen lists every car with plate, model, year, office, status, odometer and daily rate. Staff can filter by status, office or a plate/model query. The register form chooses from the complete 16-model catalogue and validates the plate, model, production year, color, odometer, home office and initial status. It also offers an optional photo: the server accepts a JPG or PNG up to 5 MB, reads the real image type, resizes it to at most 1400 px and writes a PNG under <code>assets/img/cars/uploads/</code>. The relative path is stored in <code>Car.ImagePath</code>; the car, its first status-log row and the image are committed together, and a failed insert removes the orphan file. A duplicate plate is reported as a normal validation error.</p>
+    <p>The car detail page shows the full specification, the uploaded photo, the status history, reservation history and maintenance jobs. A photo form replaces the image and deletes the previous upload; public cards and reservation thumbnails use the uploaded image when present and otherwise fall back to model or category artwork. A status form sets <code>ACTIVE</code> or <code>OUT_OF_SERVICE</code> with a reason. If a <code>PICKED_UP</code> reservation exists, the change is refused until the return is processed; the transaction updates the car and appends the log together.</p>
+    <dl>
+      <dt>Reads</dt><dd><code>Car</code>, <code>CarModel</code>, <code>Office</code>, <code>CarStatus</code>, <code>CarStatusLog</code>, <code>Reservation</code>, <code>Maintenance</code>.</dd>
+      <dt>Writes</dt><dd>New <code>Car</code> + initial <code>CarStatusLog</code> + optional uploaded image; <code>Car.ImagePath</code> on photo replacement; <code>Car.StatusCode</code> + a new log row on change.</dd>
+      <dt>Failure</dt><dd>Duplicate plate, invalid year/odometer, invalid status, an invalid or oversized image, or an active rental all block the write without a partial update.</dd>
+    </dl>
+    <figure class="shot"><img src="screens/staff_fleet.png" alt="Staff fleet register"><figcaption><b>Figure 8.</b> Fleet register: 24 cars, status chips, office, odometer, rate and a single Manage action per row.</figcaption></figure>
+
+    <h4>Model catalogue</h4>
+    <p>The model table holds 16 entries across five categories. Models 11–16 are the six additions: Tesla Model 3, BMW X5, Mercedes E-Class, Toyota Corolla, Peugeot 3008 and Hyundai H1. New cars choose from this list; existing reservations keep the rate frozen on the contract.</p>
+    <table class="grid compact">
+      <thead><tr><th>Model</th><th>Category</th><th>Gearbox</th><th>Fuel</th><th class="num">Seats</th><th class="num">Rate / day</th></tr></thead>
+      <tbody>
+        <tr><td>Toyota Camry</td><td>Sedan</td><td>Automatic</td><td>Petrol</td><td class="num">5</td><td class="num">EGP 2,800</td></tr>
+        <tr><td>Hyundai Verna</td><td>Economy</td><td>Automatic</td><td>Petrol</td><td class="num">5</td><td class="num">EGP 1,600</td></tr>
+        <tr><td>Nissan Pulsar</td><td>Economy</td><td>Automatic</td><td>Petrol</td><td class="num">5</td><td class="num">EGP 1,400</td></tr>
+        <tr><td>Kia Sportage</td><td>SUV</td><td>Automatic</td><td>Petrol</td><td class="num">5</td><td class="num">EGP 2,800</td></tr>
+        <tr><td>Mercedes B-Class</td><td>Luxury</td><td>Automatic</td><td>Petrol</td><td class="num">5</td><td class="num">EGP 4,800</td></tr>
+        <tr><td>Mercedes V-Class</td><td>Van</td><td>Automatic</td><td>Diesel</td><td class="num">7</td><td class="num">EGP 4,200</td></tr>
+        <tr><td>BMW 3 Series</td><td>Luxury</td><td>Automatic</td><td>Petrol</td><td class="num">5</td><td class="num">EGP 6,000</td></tr>
+        <tr><td>Nissan Qashqai</td><td>SUV</td><td>Automatic</td><td>Petrol</td><td class="num">5</td><td class="num">EGP 2,600</td></tr>
+        <tr><td>Fiat Tipo</td><td>Economy</td><td>Manual</td><td>Petrol</td><td class="num">5</td><td class="num">EGP 1,200</td></tr>
+        <tr><td>Renault Megane</td><td>Sedan</td><td>Automatic</td><td>Petrol</td><td class="num">5</td><td class="num">EGP 1,800</td></tr>
+        <tr><td>Tesla Model 3</td><td>Luxury</td><td>Automatic</td><td>Electric</td><td class="num">5</td><td class="num">EGP 5,200</td></tr>
+        <tr><td>BMW X5</td><td>SUV</td><td>Automatic</td><td>Petrol</td><td class="num">5</td><td class="num">EGP 6,500</td></tr>
+        <tr><td>Mercedes E-Class</td><td>Luxury</td><td>Automatic</td><td>Petrol</td><td class="num">5</td><td class="num">EGP 5,500</td></tr>
+        <tr><td>Toyota Corolla</td><td>Economy</td><td>Automatic</td><td>Petrol</td><td class="num">5</td><td class="num">EGP 1,500</td></tr>
+        <tr><td>Peugeot 3008</td><td>SUV</td><td>Automatic</td><td>Diesel</td><td class="num">5</td><td class="num">EGP 2,700</td></tr>
+        <tr><td>Hyundai H1</td><td>Van</td><td>Manual</td><td>Diesel</td><td class="num">8</td><td class="num">EGP 3,800</td></tr>
+      </tbody>
+      <caption>The 16-model catalogue loaded by <code>sample_data.sql</code>. The register form lists every row with its category and rate.</caption>
+    </table>
+
+    <figure class="shot"><img src="screens/staff_car_new.png" alt="Add car form with the optional photo field"><figcaption><b>Figure 8B.</b> Register-car form: a validated plate, the 16-model selector, year, colour, odometer, home office, initial status and an optional JPG/PNG photo with a live preview. The image is resized and stored on disk; the path is saved in <code>Car.ImagePath</code>.</figcaption></figure>
+  </div>
+
+  <!-- 6.8 Staff reservations -->
+  <div class="screen" id="screen-staff-res">
+    <h3>6.8 Reservation desk, pickup and return</h3>
+    <div class="route">GET /staff/reservations &nbsp;·&nbsp; GET /staff/reservations/&lt;id&gt;<br>POST …/pickup &nbsp;·&nbsp; POST …/return &nbsp;·&nbsp; POST …/cancel</div>
+    <p>The reservation desk lists every booking with reference, customer, car, schedule, status, total and balance. Filters cover status and a search over customer name, plate or reference. The detail page is the operational hub: it shows the contract, the payment history and the actions that are legal in the current state.</p>
+    <p>Pickup changes <code>RESERVED</code> to <code>PICKED_UP</code>, sets the car to <code>RENTED</code> and logs the event. Return changes <code>PICKED_UP</code> to <code>RETURNED</code>, computes late days and a 1.25× late fee, updates the total, restores the car, logs the event and records any remaining balance. Cancel is limited to <code>RESERVED</code>. Every action is transactional and every button is hidden when its guard fails.</p>
+    <dl>
+      <dt>Reads</dt><dd>All reservations with customer, car, model and status; one reservation with its payments and balance.</dd>
+      <dt>Writes</dt><dd>Reservation status; car status; <code>CarStatusLog</code>; final <code>Payment</code> on return.</dd>
+      <dt>Failure</dt><dd>Wrong source state, out-of-service car or repeated action is refused; the return fee is recalculated from the stored scheduled return, not from the browser.</dd>
+    </dl>
+    <figure class="shot"><img src="screens/staff_reservations.png" alt="Staff reservations ledger"><figcaption><b>Figure 9.</b> Reservation ledger: 79 bookings, clear status, schedule, total and balance. The row opens the pickup/return workspace.</figcaption></figure>
+  </div>
+
+  <!-- 6.9 Payments/customers -->
+  <div class="screen" id="screen-payments">
+    <h3>6.9 Payments and customer directory</h3>
+    <div class="route">GET/POST /staff/payments &nbsp;·&nbsp; GET /staff/customers</div>
+    <p>The payments screen is the manual settlement desk. Staff choose a reservation with an open balance, enter an amount, method, type and optional note, and the server checks the same balance rule as the customer portal. The page lists the latest 100 payments and the reservations that still owe money. The customer directory joins each customer to a reservation count and a lifetime spend aggregate, giving the counter staff context before a call.</p>
+    <dl>
+      <dt>Reads</dt><dd><code>Payment</code> joined to reservation, customer and car; open balances; <code>Customer</code> with correlated counts and sums.</dd>
+      <dt>Writes</dt><dd>One <code>Payment</code> row per manual settlement.</dd>
+      <dt>Failure</dt><dd>A missing reservation, non-positive amount or amount above the balance is rejected before insert.</dd>
+    </dl>
+  </div>
+
+  <!-- 6.10 Map -->
+  <div class="screen" id="screen-map">
+    <h3>6.10 Office map</h3>
+    <div class="route">Section on GET /</div>
+    <p>The map is a custom inline SVG of northern Egypt with the Mediterranean, the Nile Delta, the Nile branches, the desert regions, the Suez Canal and the Red Sea. Four branded pins mark Alexandria, Cairo, Giza and New Cairo. The pins are positioned as percentages over the drawing, so the map and the branch list stay aligned at different widths; on narrow screens the pins simplify and the list carries the full address and phone number. The section is illustrative, not a routing service: it explains where the four offices are and reinforces that a one-way rental is possible.</p>
+    <figure class="shot"><img src="screens/map.png" alt="Office map of Alexandria, Cairo, Giza and New Cairo"><figcaption><b>Figure 10.</b> Four offices on a stylized map of northern Egypt, with the branch list and phone numbers alongside.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- 7 Reports                                                             -->
+<!-- ===================================================================== -->
+<section class="chapter" id="reports">
+  <div class="kicker">07 · Required reports</div>
+  <h1>Four questions,<br>four queries.</h1>
+
+  <p class="lead">The reports are the proof that the schema works as a database rather than a set of forms. Each one has explicit parameters, a deterministic query, a summary card and a CSV export of exactly the rows on screen.</p>
+
+  <table class="grid">
+    <thead><tr><th style="width:7%">#</th><th style="width:24%">Report</th><th style="width:22%">Parameters</th><th>Logic</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">R1</td><td><strong>Reservations in a period</strong></td><td>Start date, end date</td><td>Filter <code>PickupDateTime</code> in the half-open range <code>[start 00:00, end+1 00:00)</code>; join customer, car, model, status and both offices; return every contract detail plus a count and total value.</td></tr>
+      <tr><td class="mono">R2</td><td><strong>Status of all cars on a day</strong></td><td>Day</td><td>For every car, find the latest <code>CarStatusLog</code> row with <code>ChangedAt &lt; day+1 00:00</code>; join its status name. Cars with no prior log show “No status record”. Summarize the counts by status.</td></tr>
+      <tr><td class="mono">R3</td><td><strong>One customer's reservations</strong></td><td>Customer</td><td>Filter <code>Reservation.CustomerID</code>; join car, model and status; return model, plate, dates, status and total, newest first, plus a customer header and lifetime total.</td></tr>
+      <tr><td class="mono">R4</td><td><strong>Daily payments in a period</strong></td><td>Start date, end date</td><td>Group <code>Payment</code> by <code>PaymentDate</code> in the date range; count rows and sum amounts; return one row per day with the number of payments and total collected.</td></tr>
+    </tbody>
+    <caption>All four queries are implemented in <code>reports.sql</code> and in the PHP report runner.</caption>
+  </table>
+
+  <h2>7.1 Report one — reservations in a period</h2>
+  <p>This is the front-desk handover report. It answers “what is leaving or has left the office between these dates?” and deliberately uses pickup time, not creation time. For 1–11 December 2026 the demo returns six reservations worth EGP 81,200. Each row carries the customer's contact and licence, the car's plate, model, year, color and odometer, both offices, the frozen daily rate and the total. That is enough for a printed check-in sheet without opening another screen.</p>
+  <pre>SELECT r.ReservationID, r.PickupDateTime, r.ReturnDateTime,
+       rs.StatusName, c.FirstName, c.LastName, c.Phone,
+       car.PlateID, m.Manufacturer, m.ModelName,
+       po.OfficeName AS PickupOffice, ro.OfficeName AS ReturnOffice,
+       r.DailyRateCharged, r.TotalAmount
+FROM Reservation r
+JOIN Customer c        ON c.CustomerID = r.CustomerID
+JOIN Car car           ON car.CarID = r.CarID
+JOIN CarModel m        ON m.ModelID = car.ModelID
+JOIN ReservationStatus rs ON rs.StatusCode = r.StatusCode
+JOIN Office po         ON po.OfficeID = r.PickupOfficeID
+JOIN Office ro         ON ro.OfficeID = r.ReturnOfficeID
+WHERE r.PickupDateTime &gt;= '2026-12-01 00:00:00'
+  AND r.PickupDateTime &lt;  '2026-12-12 00:00:00'
+ORDER BY r.PickupDateTime, r.ReservationID;</pre>
+
+  <figure>
+    <img src="screens/staff_reports.png" alt="Reservations in a period report">
+    <figcaption><b>Figure 11.</b> R1 for 1–11 December 2026: six reservations worth EGP 81,200, with customer, car, office and status columns and a CSV export of the same rows.</figcaption>
+  </figure>
+
+  <h2>7.2 Report two — status of all cars on a day</h2>
+  <p>A current-status column cannot answer a historical question. The status log can. For each car, a correlated subquery finds the greatest <code>ChangedAt</code> strictly before midnight after the chosen day, then joins that row to the status lookup. On 11 December 2026 the demo reports 24 cars: 16 Active, 6 Rented and 2 Out of Service. The screenshot shows the summary cards and the first rows, including the last change and its reason.</p>
+  <pre>SELECT car.PlateID, m.Manufacturer, m.ModelName, o.OfficeName,
+       COALESCE(cs.StatusName, 'No status record') AS StatusOnDay,
+       log.ChangedAt, log.Reason
+FROM Car car
+JOIN CarModel m ON m.ModelID = car.ModelID
+JOIN Office  o ON o.OfficeID = car.HomeOfficeID
+LEFT JOIN CarStatusLog log
+  ON log.CarID = car.CarID
+ AND log.ChangedAt = (
+     SELECT MAX(l2.ChangedAt) FROM CarStatusLog l2
+     WHERE l2.CarID = car.CarID
+       AND l2.ChangedAt &lt; '2026-12-12 00:00:00')
+LEFT JOIN CarStatus cs ON cs.StatusCode = log.StatusCode
+ORDER BY car.PlateID;</pre>
+  <p>The <code>&lt; next day</code> boundary is deliberate: a change at 23:59 belongs to the chosen day, a change at 00:00 belongs to the next one. This is the same half-open convention used by availability.</p>
+
+  <figure>
+    <img src="screens/staff_reports_r2.png" alt="Car status on a day report">
+    <figcaption><b>Figure 12.</b> R2 for 11 December 2026: 24 cars tracked, with status counts and the last change/reason per car.</figcaption>
+  </figure>
+
+  <h2>7.3 Report three — one customer's reservations</h2>
+  <p>The customer report is the account history a call-centre agent needs. The customer picker loads the 12 demo customers; choosing Ahmed Ali returns three bookings. The header shows his contact, licence, reservation count and lifetime value (EGP 42,800); the table shows each reservation's pickup and return, model, plate, status and total. The plate is printed next to the model, so the agent can match the contract to the physical key.</p>
+  <figure>
+    <img src="screens/staff_reports_r3.png" alt="Customer reservations report">
+    <figcaption><b>Figure 13.</b> R3 for Ahmed Ali: three reservations, with model and plate on every row.</figcaption>
+  </figure>
+
+  <h2>7.4 Report four — daily payments in a period</h2>
+  <p>The payments report groups the ledger by date. For 1–11 December 2026 the demo has six days with payments, 24 payment rows and EGP 79,696 collected. The summary cards repeat the period, the number of days, the number of payments and the total; the table gives the daily count, total and average. This is the report a manager uses to reconcile the cash drawer and the card terminal at the end of the day.</p>
+  <figure>
+    <img src="screens/staff_reports_r4.png" alt="Daily payments report">
+    <figcaption><b>Figure 14.</b> R4 for 1–11 December 2026: one row per day, with count, collected total and average.</figcaption>
+  </figure>
+
+  <h2>7.5 Export and print</h2>
+  <p>Every report has a <code>CSV</code> button that re-runs the same query with the same parameters and streams the result with the correct headers; the filename includes the report code and the current date. The <code>Print</code> button uses the report print stylesheet to hide navigation and fit the table to A4. Because the CSV is generated from the same <code>run_report()</code> function as the screen, the export cannot silently disagree with the page.</p>
+</section>
+
+<!-- ===================================================================== -->
+<!-- 8 Testing                                                             -->
+<!-- ===================================================================== -->
+<section class="chapter" id="testing">
+  <div class="kicker">08 · Testing and validation</div>
+  <h1>Prove it,<br>then show it.</h1>
+
+  <p class="lead">Testing covered three layers: the database invariants, the route behaviour and the transaction paths that are easiest to get wrong. The checks below were run against the PHP application and a freshly imported MariaDB database on 11 December 2026.</p>
+
+  <h2>8.1 Functional test matrix</h2>
+  <table class="grid compact">
+    <thead><tr><th style="width:6%">#</th><th style="width:26%">Scenario</th><th style="width:31%">Expected result</th><th>Observed</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">T1</td><td>Public home, fleet, car detail and map</td><td>HTTP 200; featured cars, filters and four pins render.</td><td>Pass</td></tr>
+      <tr><td class="mono">T2</td><td>Register a new customer</td><td>Account created, password hashed with <code>password_hash()</code>, session started, redirect to fleet.</td><td>Pass</td></tr>
+      <tr><td class="mono">T3</td><td>Register with an existing email or licence</td><td>Friendly error; no second row.</td><td>Pass</td></tr>
+      <tr><td class="mono">T4</td><td>Customer login with wrong password</td><td>Generic failure; no session.</td><td>Pass</td></tr>
+      <tr><td class="mono">T5</td><td>Search a free interval</td><td>Only active, unreserved, non-maintenance cars from the chosen office.</td><td>Pass — 5 cars in Cairo, 3 in Alexandria for 11–14 Dec.</td></tr>
+      <tr><td class="mono">T6</td><td>Search an interval with a workshop car</td><td>The out-of-service car is absent even if its status row is stale.</td><td>Pass</td></tr>
+      <tr><td class="mono">T7</td><td>Reserve a free car</td><td>Reservation <code>RESERVED</code>, total = rate × days, 30% deposit row.</td><td>Pass</td></tr>
+      <tr><td class="mono">T8</td><td>Two reservations for the same car and interval</td><td>The second attempt is refused; only one active interval remains.</td><td>Pass — half-open re-check under the <code>FOR UPDATE</code> lock.</td></tr>
+      <tr><td class="mono">T9</td><td>Pay part of a balance</td><td>Payment row added; balance recalculated; no overpayment allowed.</td><td>Pass</td></tr>
+      <tr><td class="mono">T10</td><td>Cancel a reserved booking</td><td>Status <code>CANCELLED</code>; deposit retained; further actions disabled.</td><td>Pass</td></tr>
+      <tr><td class="mono">T11</td><td>Pickup a reserved car</td><td>Reservation <code>PICKED_UP</code>; car <code>RENTED</code>; log row written.</td><td>Pass</td></tr>
+      <tr><td class="mono">T12</td><td>Change status of a rented car</td><td>Blocked until the return is processed.</td><td>Pass</td></tr>
+      <tr><td class="mono">T13</td><td>Return a car late</td><td>Late days × rate × 1.25 added; final payment recorded; car <code>ACTIVE</code>.</td><td>Pass</td></tr>
+      <tr><td class="mono">T14</td><td>Register a car with a duplicate plate</td><td>Validation error; no partial car or log row; an uploaded file is removed.</td><td>Pass</td></tr>
+      <tr><td class="mono">T15</td><td>Run all four reports and their CSV exports</td><td>Rows match the screen; headers correct; dates inclusive at both ends.</td><td>Pass</td></tr>
+      <tr><td class="mono">T16</td><td>Access a staff page as a customer / account page as a guest</td><td>Redirect to sign-in with a message; no data leak.</td><td>Pass</td></tr>
+      <tr><td class="mono">T17</td><td>Read another customer's reservation ID</td><td>404, not the other customer's contract.</td><td>Pass</td></tr>
+      <tr><td class="mono">T18</td><td>Unknown route</td><td>Branded 404 page.</td><td>Pass</td></tr>
+      <tr><td class="mono">T19</td><td>Run under Apache at <code>/drively/</code></td><td>Clean URLs resolve through <code>.htaccess</code>; home, login, staff and report pages return 200.</td><td>Pass</td></tr>
+      <tr><td class="mono">T20</td><td>Import <code>schema.sql</code> + <code>sample_data.sql</code> into a clean MariaDB</td><td>11 tables, 2 views and the documented row counts; demo passwords verify.</td><td>Pass — 16 models, 24 cars, 79 reservations, 108 payments.</td></tr>
+      <tr><td class="mono">T21</td><td>Register a car with a JPG photo</td><td>Car and initial log row created; image resized to PNG under <code>uploads/</code>; <code>ImagePath</code> saved; photo appears on the car page.</td><td>Pass — replaced and old file removed on re-upload.</td></tr>
+      <tr><td class="mono">T22</td><td>Register a car without a photo</td><td>Car created normally; card falls back to model or category artwork.</td><td>Pass.</td></tr>
+    </tbody>
+    <caption>Manual and scripted checks. The app has no browser automation suite; the route and transaction paths were exercised directly against the demo database.</caption>
+  </table>
+
+  <h2>8.2 Data integrity checks</h2>
+  <table class="grid compact">
+    <thead><tr><th>Invariant</th><th class="num">Result</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>Reservations with a missing customer or car</td><td class="num">0</td><td>No orphan contracts.</td></tr>
+      <tr><td>Reservations with return ≤ pickup</td><td class="num">0</td><td>Every interval is positive.</td></tr>
+      <tr><td>Overlapping <code>RESERVED</code>/<code>PICKED_UP</code> intervals for one car</td><td class="num">0</td><td>The availability rule holds across the whole demo.</td></tr>
+      <tr><td>Payments above the reservation total</td><td class="num">0</td><td>The ledger is consistent with the contract totals.</td></tr>
+      <tr><td>Non-positive payments</td><td class="num">0</td><td>The amount check is respected.</td></tr>
+      <tr><td>Cars with no status log</td><td class="num">0</td><td>Every car has history from registration.</td></tr>
+      <tr><td>Payment rows / total recorded</td><td class="num">108 / EGP 531,936</td><td>The demo ledger is populated and reportable.</td></tr>
+      <tr><td>Reservation status mix</td><td class="num">36 returned · 30 reserved · 6 picked up · 4 no-show · 3 cancelled</td><td>Every state has representative data.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>8.3 What the tests do not cover</h2>
+  <p>The project does not include a browser automation suite or a load test. MariaDB was exercised with the demo volume, not with thousands of concurrent writers. Payment is a recorded ledger, so there is no gateway sandbox to test. These are stated as limits, not hidden: the application is a course-scale system, not a production rental platform. Re-importing <code>schema.sql</code> and <code>sample_data.sql</code> rebuilds the same demo state.</p>
+</section>
+
+<!-- ===================================================================== -->
+<!-- 9 Delivery                                                             -->
+<!-- ===================================================================== -->
+<section class="chapter" id="delivery">
+  <div class="kicker">09 · Delivery and schedule</div>
+  <h1>One delivery,<br>start to demo.</h1>
+
+  <p class="lead">The project was built in stages, with the database, application and report checked against the same rules before the demo.</p>
+
+  <table class="team-table">
+    <thead><tr><th style="width:30%">Author</th><th style="width:13%">ID</th><th>Primary contribution</th></tr></thead>
+    <tbody>
+      <tr><td>Anas Ahmed Hassan</td><td class="id">2505024</td><td>ERD, relational design, normalization, keys/constraints, MySQL schema, integration and final assembly.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>How the pieces fit</h2>
+  <p>The model was fixed first, the application was built against that model, the reports were written against the same rows the screens use, the interface stayed consistent across public, customer and staff areas, and the invariants were checked after every merge. The result is not separate pieces glued together: the same reservation, payment and status rules appear in the schema, the transactions, the reports and the test matrix.</p>
+
+  <div class="keep-together">
+  <h2>Delivery schedule</h2>
+  <table class="grid compact">
+    <thead><tr><th style="width:18%">Date</th><th style="width:34%">Milestone</th><th>Output</th></tr></thead>
+    <tbody>
+      <tr><td>Fri 11 Dec</td><td>Schema and ERD locked</td><td>11-table DDL, relationship review, first seed.</td></tr>
+      <tr><td>Sat 12 Dec</td><td>Database and seed complete</td><td>24 cars, 12 customers, 79 reservations, 108 payments, status logs.</td></tr>
+      <tr><td>Sun 13 Dec</td><td>Customer flows</td><td>Register, login, search, reserve, deposit, account pages.</td></tr>
+      <tr><td>Mon 14 Dec</td><td>Staff flows</td><td>Fleet, register car, status, pickup, return, manual payments.</td></tr>
+      <tr><td>Tue 15 Dec</td><td>Reports</td><td>Four reports, CSV export, print layout.</td></tr>
+      <tr><td>Wed 16 Dec</td><td>Visual polish</td><td>Photography, map, responsive checks, final screenshots.</td></tr>
+      <tr><td>Thu 17 Dec</td><td>QA and report</td><td>Test matrix, ERD export, PDF report, README.</td></tr>
+      <tr><td>Fri 18 Dec</td><td>Submission</td><td>Packaged app, SQL scripts, report, screenshots, demo.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>Five-minute demo route</h2>
+  <ol class="demo-route">
+    <li><strong>Home.</strong> Point out the four-branch map and the live counters; run a search for Cairo, 11–14 December.</li>
+    <li><strong>Availability.</strong> Five cars are offered; point out that a rented car and the workshop car are absent even though they still exist in the fleet.</li>
+    <li><strong>Booking.</strong> Sign in as <code>ahmed.ali@example.com</code>, open a car, keep the three-day estimate and reserve it. Show the new reservation and its 30% deposit.</li>
+    <li><strong>Customer account.</strong> Pay part of the balance, then cancel a different <code>RESERVED</code> booking to show the non-refundable deposit policy.</li>
+    <li><strong>Pickup.</strong> Sign in as staff, open the new reservation, press Pickup. The car becomes <code>RENTED</code> and the status history gains a row.</li>
+    <li><strong>Guard rail.</strong> Try to set that car to <code>OUT_OF_SERVICE</code>; the form refuses until the car is returned.</li>
+    <li><strong>Return.</strong> Return the car, show the late-fee line if the scheduled time has passed, and confirm the car is <code>ACTIVE</code> again.</li>
+    <li><strong>Fleet and reports.</strong> Register a car with its first log entry, then run R1–R4 with the dates in §7 and export one CSV.</li>
+  </ol>
+</section>
+
+<!-- ===================================================================== -->
+<!-- 10 Conclusion                                                         -->
+<!-- ===================================================================== -->
+<section class="chapter" id="conclusion">
+  <div class="kicker">10 · Conclusion</div>
+  <h1>A small system with<br>real database bones.</h1>
+
+  <p class="lead">Drively meets the brief with a normalized relational model, a working application and four reports that a rental manager could actually use. The interesting work is not the visual layer; it is the discipline underneath: intervals instead of flags, a ledger instead of a paid boolean, an append-only status history instead of a lost past, and transactions instead of hopeful writes.</p>
+
+  <p>The project also shows where a course-scale system stops. XAMPP and MariaDB are a course deployment, not a claim about national-scale concurrency. Payment is recorded, not captured. CSRF protection and rate limiting are future work. Those limits are documented because a database project is judged as much by what it refuses to pretend as by what it demonstrates.</p>
+
+  <h2>What we would build next</h2>
+  <div class="feature-grid">
+    <div class="feature"><span class="tag">Data</span><h4>Managed deployment and migrations</h4><p>Move the same schema to a managed MySQL instance, add versioned migrations, automated backups and a staging environment.</p></div>
+    <div class="feature"><span class="tag">Operations</span><h4>Damage, fuel and fines</h4><p>Extend the return transaction with a condition report, fuel level and charge lines, all posted to the same payment ledger.</p></div>
+    <div class="feature"><span class="tag">Security</span><h4>CSRF, rate limits and audit</h4><p>Add form tokens, login throttling and a staff action audit table; separate ADMIN and AGENT permissions.</p></div>
+    <div class="feature"><span class="tag">Experience</span><h4>Notifications and calendar</h4><p>Email/SMS reminders for pickup and return, and a staff calendar view of the fleet's committed intervals.</p></div>
+  </div>
+
+  <h2 class="page-break">Lessons carried out of the project</h2>
+  <ul>
+    <li><strong>Model the question, not the screen.</strong> The “status on a day” report forced the status log; without it, the screen would have been easy and the report impossible.</li>
+    <li><strong>Constraints are part of the interface.</strong> A foreign key or check that refuses bad data is worth more than a message that apologises for it later.</li>
+    <li><strong>Half-open intervals are a habit.</strong> The same <code>start &lt; end AND end &gt; start</code> rule governs availability, report boundaries and the status log.</li>
+    <li><strong>Snapshots are not mistakes.</strong> The rate and total on a reservation are history; the current model rate is not allowed to rewrite an old contract.</li>
+    <li><strong>Demo data is a test.</strong> A dataset with past, current and future reservations, workshop time and every status is more convincing than a handful of happy-path rows.</li>
+  </ul>
+
+  <div class="note">
+    <p><strong>Final word.</strong> The project delivers what the brief asks for — a database, a working rental flow, the four reports and a documented design — and it does so with a model that can be explained in a viva without hand-waving.</p>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- Appendix A                                                            -->
+<!-- ===================================================================== -->
+<section class="chapter" id="runbook">
+  <div class="kicker">Appendix A · Runbook</div>
+  <h1>From htdocs<br>to a booking.</h1>
+
+  <h2>Requirements</h2>
+  <p>XAMPP with Apache and MySQL/MariaDB, PHP 8.0 or newer (the version bundled with current XAMPP), and a browser. The application has no Composer, Node or Python dependency. The report build additionally uses WeasyPrint, Pillow and the bundled fonts; those are not needed to run the application.</p>
+
+  <h2>Install in XAMPP</h2>
+  <ol>
+    <li>Start <strong>Apache</strong> and <strong>MySQL</strong> in the XAMPP control panel. On Linux the equivalent command is <code>sudo /opt/lampp/lampp start</code>.</li>
+    <li>Copy the <code>drively/</code> folder into <code>htdocs</code> — for example <code>/opt/lampp/htdocs/drively</code> on Linux or <code>C:\xampp\htdocs\drively</code> on Windows. Keep the folder name <code>drively</code>; if you rename it, update <code>RewriteBase</code> in <code>.htaccess</code> to match.</li>
+    <li>Open <code>http://localhost/phpmyadmin</code>, choose <strong>Import</strong>, and run <code>schema.sql</code> first, then <code>sample_data.sql</code>. The schema drops and recreates the <code>car_rental</code> database; the seed loads the demo rows.</li>
+    <li>Check the connection settings at the top of <code>config.php</code>. The defaults are host <code>127.0.0.1</code>, database <code>car_rental</code>, user <code>root</code> and an empty password, matching a default XAMPP install. They can be overridden with the <code>DRIVELY_DB_HOST</code>, <code>DRIVELY_DB_NAME</code>, <code>DRIVELY_DB_USER</code> and <code>DRIVELY_DB_PASS</code> environment variables.</li>
+    <li>Open <code>http://localhost/drively/</code>.</li>
+  </ol>
+
+  <pre># command-line alternative — Linux XAMPP, from the project folder
+/opt/lampp/bin/mysql -u root &lt; schema.sql
+/opt/lampp/bin/mysql -u root car_rental &lt; sample_data.sql
+
+# Windows XAMPP
+C:\xampp\mysql\bin\mysql.exe -u root &lt; schema.sql
+C:\xampp\mysql\bin\mysql.exe -u root car_rental &lt; sample_data.sql</pre>
+
+  <p><code>mod_rewrite</code> must be enabled and <code>AllowOverride All</code> set for <code>htdocs</code>; both are the XAMPP defaults. The included <code>.htaccess</code> sends clean URLs to <code>index.php</code>. If Apache returns 404 for <code>/drively/fleet</code>, check those two settings before changing the application.</p>
+
+  <div class="keep-together">
+  <h2>Demo accounts</h2>
+  <table class="grid compact">
+    <thead><tr><th>Audience</th><th>Email</th><th>Password</th><th>Landing page</th></tr></thead>
+    <tbody>
+      <tr><td>Customer</td><td class="mono">ahmed.ali@example.com</td><td class="mono">Customer@123</td><td><code>/drively/account/reservations</code></td></tr>
+      <tr><td>Admin staff</td><td class="mono">admin@drively.com</td><td class="mono">Admin@123</td><td><code>/drively/staff</code></td></tr>
+      <tr><td>Agent staff</td><td class="mono">agent@drively.com</td><td class="mono">Agent@123</td><td><code>/drively/staff</code></td></tr>
+    </tbody>
+    <caption>Demo passwords are for the local demo only. Change them before any deployment.</caption>
+  </table>
+  </div>
+
+  <h2>Route map</h2>
+  <p>Routes are relative to the application root, <code>http://localhost/drively</code>.</p>
+  <table class="grid compact">
+    <thead><tr><th style="width:30%">Route</th><th style="width:18%">Access</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">/</td><td>Public</td><td>Home, featured cars, search, offices map.</td></tr>
+      <tr><td class="mono">/fleet</td><td>Public</td><td>Availability search with filters.</td></tr>
+      <tr><td class="mono">/cars/&lt;id&gt;</td><td>Public</td><td>Car detail and reservation panel.</td></tr>
+      <tr><td class="mono">/register, /login, /logout</td><td>Public</td><td>Account lifecycle.</td></tr>
+      <tr><td class="mono">/reserve/&lt;id&gt;</td><td>Customer</td><td>Create reservation + 30% deposit.</td></tr>
+      <tr><td class="mono">/account/reservations</td><td>Customer</td><td>My trips and balances.</td></tr>
+      <tr><td class="mono">/account/reservations/&lt;id&gt;</td><td>Customer (owner)</td><td>Contract, payments, pay/cancel.</td></tr>
+      <tr><td class="mono">/staff</td><td>Staff</td><td>Operational overview.</td></tr>
+      <tr><td class="mono">/staff/cars</td><td>Staff</td><td>Fleet register and filters.</td></tr>
+      <tr><td class="mono">/staff/cars/new</td><td>Staff</td><td>Register a car + initial log.</td></tr>
+      <tr><td class="mono">/staff/cars/&lt;id&gt;</td><td>Staff</td><td>Specification, photo, history, status form.</td></tr>
+      <tr><td class="mono">/staff/cars/&lt;id&gt;/photo</td><td>Staff</td><td>Replace the uploaded car photo.</td></tr>
+      <tr><td class="mono">/staff/reservations</td><td>Staff</td><td>Booking ledger.</td></tr>
+      <tr><td class="mono">/staff/reservations/&lt;id&gt;</td><td>Staff</td><td>Pickup, return, cancel, payments.</td></tr>
+      <tr><td class="mono">/staff/payments</td><td>Staff</td><td>Manual payments and open balances.</td></tr>
+      <tr><td class="mono">/staff/customers</td><td>Staff</td><td>Customer directory with spend.</td></tr>
+      <tr><td class="mono">/staff/reports?report=r1…r4</td><td>Staff</td><td>Four required reports.</td></tr>
+      <tr><td class="mono">/staff/reports/export?report=r1…r4</td><td>Staff</td><td>CSV of the current report.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Reset and submission contents</h2>
+  <p>Re-importing <code>schema.sql</code> and then <code>sample_data.sql</code> returns the demo to its documented state. The submission folder contains the <code>drively/</code> PHP application (<code>index.php</code>, <code>config.php</code>, <code>views/</code>, <code>assets/</code> and <code>.htaccess</code>), the SQL scripts (<code>schema.sql</code>, <code>sample_data.sql</code>, <code>reports.sql</code>), this report (<code>report/Drively_Report.pdf</code>), the two Chen ERD panels (<code>report/screens/erd-core.png</code> and <code>erd-fleet.png</code>), the colour screenshots (<code>report/screens/</code>) and <code>README.md</code>.</p>
+</section>
+
+<!-- ===================================================================== -->
+<!-- Appendix B                                                            -->
+<!-- ===================================================================== -->
+<section class="chapter" id="sql">
+  <div class="kicker">Appendix B · Selected SQL</div>
+  <h1>The queries<br>behind the claims.</h1>
+
+  <h2>B.1 Reservation with customer, car and offices</h2>
+  <p>The reservation desk and report R1 share this join. It is deliberately explicit: every displayed label comes from a lookup or an entity table, not from a string typed into the reservation.</p>
+  <pre>SELECT r.ReservationID, r.PickupDateTime, r.ReturnDateTime,
+       rs.StatusName, c.FirstName, c.LastName, c.Phone,
+       car.PlateID, m.Manufacturer, m.ModelName,
+       po.OfficeName AS PickupOffice, ro.OfficeName AS ReturnOffice,
+       r.DailyRateCharged, r.TotalAmount
+FROM Reservation r
+JOIN Customer c           ON c.CustomerID = r.CustomerID
+JOIN Car car              ON car.CarID = r.CarID
+JOIN CarModel m           ON m.ModelID = car.ModelID
+JOIN ReservationStatus rs ON rs.StatusCode = r.StatusCode
+JOIN Office po            ON po.OfficeID = r.PickupOfficeID
+JOIN Office ro            ON ro.OfficeID = r.ReturnOfficeID
+ORDER BY r.PickupDateTime DESC;</pre>
+
+  <h2>B.2 Balance for one reservation</h2>
+  <pre>SELECT r.ReservationID, r.TotalAmount,
+       COALESCE(SUM(p.Amount), 0) AS Paid,
+       MAX(0, r.TotalAmount - COALESCE(SUM(p.Amount), 0)) AS Balance
+FROM Reservation r
+LEFT JOIN Payment p ON p.ReservationID = r.ReservationID
+WHERE r.ReservationID = ?
+GROUP BY r.ReservationID;</pre>
+
+  <h2>B.3 Cars available for an interval at an office</h2>
+  <pre>SELECT c.CarID, c.PlateID, m.Manufacturer, m.ModelName, m.DailyRate
+FROM Car c
+JOIN CarModel m ON m.ModelID = c.ModelID
+WHERE c.StatusCode = 'ACTIVE'
+  AND c.HomeOfficeID = ?
+  AND NOT EXISTS (
+      SELECT 1 FROM Reservation r
+      WHERE r.CarID = c.CarID
+        AND r.StatusCode IN ('RESERVED', 'PICKED_UP')
+        AND r.PickupDateTime &lt; ? AND r.ReturnDateTime &gt; ?)
+  AND NOT EXISTS (
+      SELECT 1 FROM Maintenance mt
+      WHERE mt.CarID = c.CarID
+        AND mt.StartDate &lt; ?
+        AND (mt.EndDate IS NULL OR mt.EndDate &gt;= ?))
+ORDER BY m.DailyRate;</pre>
+
+  <h2>B.4 Daily payments</h2>
+  <pre>SELECT PaymentDate, COUNT(*) AS NumberOfPayments,
+       SUM(Amount) AS TotalCollected
+FROM Payment
+WHERE PaymentDate &gt;= ? AND PaymentDate &lt; ?
+GROUP BY PaymentDate
+ORDER BY PaymentDate;</pre>
+
+  <h2>B.5 Status on a chosen day</h2>
+  <pre>SELECT car.PlateID, m.Manufacturer, m.ModelName,
+       cs.StatusName AS StatusOnDay, log.ChangedAt, log.Reason
+FROM Car car
+JOIN CarModel m ON m.ModelID = car.ModelID
+LEFT JOIN CarStatusLog log
+  ON log.CarID = car.CarID
+ AND log.ChangedAt = (
+     SELECT MAX(l2.ChangedAt) FROM CarStatusLog l2
+     WHERE l2.CarID = car.CarID AND l2.ChangedAt &lt; ?)
+LEFT JOIN CarStatus cs ON cs.StatusCode = log.StatusCode
+ORDER BY car.PlateID;</pre>
+
+  <div class="note">
+    <p>Question-mark placeholders are shown for readability. The PHP data layer passes bound parameters through PDO; <code>reports.sql</code> uses literal demo dates so it can be pasted directly into phpMyAdmin.</p>
+  </div>
+</section>
+
+</body>
+</html>

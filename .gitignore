@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.DS_Store
+drively/assets/img/cars/uploads/*
+!drively/assets/img/cars/uploads/.htaccess
